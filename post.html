@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Most enterprises have 100+ AI agents in production. Zero have a kill switch. | SK4ALL</title>
+<meta name="description" content="5 architecture gaps every enterprise must close: Agent Identity, Protocol Security, Multi-Agent Trust, Observability, and Governance Tiers. Enterprise AI OS Handbook.">
+<meta property="og:title" content="Most enterprises have 100+ AI agents in production. Zero have a kill switch.">
+<meta property="og:description" content="5 architecture gaps every enterprise AI program must close in 2026. Open reference handbook by Srikanth K. — grounded in OWASP Agentic AI Security 2026.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://sk4all.github.io/AI-OS-Handbook/post.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══ SK4ALL DESIGN SYSTEM ═══════════════════════════════════ */
+:root {
+  --blue:    #1B4FE3; --blue-dk: #1239B0; --blue-lt: #EEF2FF;
+  --purple:  #7C3AED; --purple-lt: #F5F3FF;
+  --amber:   #D97706; --amber-lt: #FFFBEB;
+  --green:   #059669; --green-lt: #ECFDF5;
+  --red:     #DC2626; --red-lt:   #FEF2F2;
+  --navy:    #0B1220; --navy-md: #1E293B; --navy-lt: #2D3748;
+  --g700:    #334155; --g500: #64748B; --g400: #94A3B8;
+  --g300:    #CBD5E1; --g200: #E2E8F0; --g100: #F1F5F9;
+  --white:   #FFFFFF;
+  --page-bg: #dde2eb;
+  --font:    'Manrope', -apple-system, sans-serif;
+  --mono:    'JetBrains Mono', monospace;
+  --max-w:   800px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:14px;}
+body{font-family:var(--font);background:var(--page-bg);color:var(--navy);line-height:1.6;}
+a{color:var(--blue);text-decoration:none;}
+a:hover{text-decoration:underline;}
+code{font-family:var(--mono);font-size:11px;background:var(--g100);padding:2px 6px;border-radius:3px;color:var(--navy-md);}
+
+/* ── NAV ─────────────────────────────────────────────────── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:var(--navy);border-bottom:2px solid var(--blue);
+  height:48px;display:flex;align-items:center;padding:0 24px;gap:16px;
+}
+.nav-logo{background:var(--blue);color:#fff;font-size:10px;font-weight:900;
+  padding:3px 7px;border-radius:4px;letter-spacing:.05em;text-decoration:none;flex-shrink:0;}
+.nav-brand{color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap;text-decoration:none;}
+.nav-brand:hover{text-decoration:none;}
+.nav-divider{width:1px;height:20px;background:var(--navy-lt);}
+.nav-link{color:var(--g400);font-size:10px;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;padding:4px 9px;border-radius:4px;white-space:nowrap;}
+.nav-link:hover{color:#fff;background:rgba(27,79,227,.2);text-decoration:none;}
+.nav-link.active{color:#fff;background:rgba(27,79,227,.25);}
+.nav-right{margin-left:auto;display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.nav-btn{background:var(--blue);color:#fff;font-size:10px;font-weight:700;
+  letter-spacing:.04em;padding:5px 13px;border-radius:4px;white-space:nowrap;}
+.nav-btn:hover{background:var(--blue-dk);text-decoration:none;color:#fff;}
+
+/* ── HERO ─────────────────────────────────────────────────── */
+.hero{
+  background:var(--navy);padding:104px 24px 72px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 900px 500px at 50% -5%, rgba(27,79,227,.2) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-inner{max-width:var(--max-w);margin:0 auto;position:relative;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(27,79,227,.15);border:1px solid rgba(27,79,227,.4);
+  color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:28px;
+}
+.hero-h1{
+  font-size:clamp(30px,5.5vw,54px);font-weight:900;line-height:1.08;
+  color:#fff;letter-spacing:-.025em;margin-bottom:8px;
+}
+.hero-h1 .accent{color:var(--blue);}
+.hero-h1 .break{display:block;}
+.hero-statement{
+  font-size:clamp(16px,2vw,20px);color:var(--g400);
+  font-weight:500;line-height:1.5;margin-bottom:36px;
+  max-width:600px;
+}
+.hero-thesis{
+  display:inline-flex;align-items:center;gap:12px;
+  background:rgba(27,79,227,.12);border:1px solid rgba(27,79,227,.3);
+  padding:11px 20px;border-radius:6px;
+}
+.hero-thesis span{font-size:14px;font-weight:800;color:#fff;letter-spacing:.03em;font-family:var(--mono);}
+.hero-thesis span em{color:var(--blue);font-style:normal;}
+
+/* ── AUTHOR BAR ───────────────────────────────────────────── */
+.author-bar{
+  background:var(--white);border-bottom:1px solid var(--g200);
+  padding:12px 24px;display:flex;align-items:center;gap:14px;
+  justify-content:center;flex-wrap:wrap;
+}
+.author-avi{
+  width:40px;height:40px;border-radius:50%;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:900;font-size:15px;flex-shrink:0;
+}
+.author-info{flex:1;min-width:160px;}
+.author-name{font-weight:800;font-size:13px;color:var(--navy);}
+.author-role{font-size:11px;color:var(--g500);margin-top:1px;}
+.author-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.a-btn{font-size:11px;font-weight:700;letter-spacing:.03em;padding:5px 12px;
+  border-radius:4px;border:1px solid var(--g300);color:var(--g700);}
+.a-btn:hover{border-color:var(--blue);color:var(--blue);text-decoration:none;}
+.a-btn.pri{background:var(--blue);color:#fff;border-color:var(--blue);}
+.a-btn.pri:hover{background:var(--blue-dk);color:#fff;}
+
+/* ── ARTICLE LAYOUT ───────────────────────────────────────── */
+.article{max-width:var(--max-w);margin:0 auto;padding:56px 24px 0;}
+
+.lead{
+  font-size:17px;line-height:1.75;color:var(--navy-md);
+  font-weight:600;margin-bottom:24px;
+}
+.body-p{font-size:15px;line-height:1.78;color:var(--g700);margin-bottom:18px;}
+.body-p strong{color:var(--navy);font-weight:700;}
+
+/* ── CALLOUT BOX ─────────────────────────────────────────── */
+.callout{
+  background:var(--white);border-left:4px solid var(--blue);
+  border-radius:0 8px 8px 0;padding:22px 26px;margin:32px 0;
+}
+.callout p{font-size:15px;line-height:1.72;color:var(--navy-md);}
+.callout p+p{margin-top:8px;}
+.callout strong{color:var(--navy);}
+
+/* ── STATS ROW ────────────────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:36px 0;}
+.stat{background:var(--navy);border-radius:8px;padding:18px 14px;text-align:center;}
+.stat-n{font-size:clamp(20px,3vw,28px);font-weight:900;color:#fff;
+  line-height:1;font-family:var(--mono);}
+.stat-n em{color:var(--blue);font-style:normal;}
+.stat-l{font-size:10px;color:#475569;margin-top:6px;line-height:1.4;}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr);}}
+
+/* ── SECTION LABEL ────────────────────────────────────────── */
+.section-eyebrow{
+  font-size:10px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--blue);
+  display:block;margin:48px 0 18px;
+}
+
+/* ── INSIGHT CARDS ────────────────────────────────────────── */
+.insight{
+  background:var(--white);border:1px solid var(--g300);
+  border-radius:12px;overflow:hidden;
+  margin-bottom:22px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+}
+.insight-head{
+  padding:18px 22px 14px;
+  display:flex;align-items:flex-start;gap:14px;
+  border-bottom:1px solid var(--g100);
+}
+.i-num{
+  width:36px;height:36px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;font-family:var(--mono);color:#fff;
+}
+.i-meta{flex:1;}
+.i-domain{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+.i-title{font-size:16px;font-weight:800;color:var(--navy);line-height:1.25;}
+.i-badge{
+  font-family:var(--mono);font-size:10px;font-weight:500;
+  padding:3px 8px;border-radius:3px;margin-top:7px;display:inline-block;
+}
+.insight-body{padding:18px 22px 20px;}
+.insight-body p{font-size:14px;line-height:1.75;color:var(--g700);margin-bottom:14px;}
+.insight-body p:last-child{margin-bottom:0;}
+.insight-body strong{color:var(--navy);font-weight:700;}
+
+.rule-box{
+  background:var(--navy);border-radius:6px;padding:13px 16px;
+  margin-top:14px;font-family:var(--mono);font-size:11.5px;
+  color:var(--g400);line-height:1.65;
+}
+.rule-label{color:var(--blue);font-weight:700;display:block;margin-bottom:5px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+
+/* Color themes */
+.t-blue .i-num{background:var(--blue);}
+.t-blue .i-domain{color:var(--blue);}
+.t-blue .i-badge{background:var(--blue-lt);color:var(--blue);}
+
+.t-red .i-num{background:var(--red);}
+.t-red .i-domain{color:var(--red);}
+.t-red .i-badge{background:var(--red-lt);color:var(--red);}
+
+.t-purple .i-num{background:var(--purple);}
+.t-purple .i-domain{color:var(--purple);}
+.t-purple .i-badge{background:var(--purple-lt);color:var(--purple);}
+
+.t-amber .i-num{background:var(--amber);}
+.t-amber .i-domain{color:var(--amber);}
+.t-amber .i-badge{background:var(--amber-lt);color:var(--amber);}
+
+.t-green .i-num{background:var(--green);}
+.t-green .i-domain{color:var(--green);}
+.t-green .i-badge{background:var(--green-lt);color:var(--green);}
+
+/* ── ARCHITECT'S NOTE ─────────────────────────────────────── */
+.arch-note{
+  background:var(--navy);border-left:4px solid var(--blue);
+  border-radius:0 8px 8px 0;padding:18px 22px;margin:32px 0;
+}
+.arch-note-label{font-size:10px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--blue);margin-bottom:7px;}
+.arch-note p{font-size:13px;color:var(--g400);line-height:1.7;}
+.arch-note p strong{color:#fff;}
+
+/* ── THESIS BLOCK ─────────────────────────────────────────── */
+.thesis-block{
+  background:var(--navy);border:1px solid rgba(27,79,227,.35);
+  border-radius:12px;padding:32px 28px;margin:48px 0;text-align:center;
+}
+.thesis-main{
+  font-size:clamp(20px,3.5vw,30px);font-weight:900;color:#fff;
+  line-height:1.2;letter-spacing:-.01em;
+}
+.thesis-main .accent{color:var(--blue);}
+.thesis-detail{font-size:13px;color:var(--g400);margin-top:12px;line-height:1.65;}
+
+/* ── CHAPTER GRID ─────────────────────────────────────────── */
+.ch-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:9px;margin:22px 0 40px;
+}
+.ch{
+  background:var(--white);border:1px solid var(--g300);
+  border-radius:7px;padding:13px 15px;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.ch-n{font-family:var(--mono);font-size:10px;font-weight:700;
+  color:var(--blue);min-width:22px;padding-top:1px;}
+.ch-t{font-size:12px;font-weight:700;color:var(--navy);line-height:1.3;}
+.ch-s{font-size:10px;color:var(--g500);margin-top:2px;}
+
+/* ── HASHTAGS ─────────────────────────────────────────────── */
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin:32px 0 0;}
+.tag{font-size:11px;font-weight:600;color:var(--blue);
+  background:var(--blue-lt);padding:4px 10px;border-radius:20px;}
+
+/* ── CTA SECTION ──────────────────────────────────────────── */
+.cta-band{
+  background:var(--navy);border-top:2px solid var(--blue);
+  padding:60px 24px;text-align:center;margin-top:60px;
+}
+.cta-h{font-size:clamp(22px,4vw,36px);font-weight:900;color:#fff;line-height:1.15;margin-bottom:12px;}
+.cta-h .accent{color:var(--blue);}
+.cta-sub{font-size:14px;color:var(--g500);max-width:500px;margin:0 auto 32px;line-height:1.65;}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:13px 26px;border-radius:6px;font-size:13px;
+  font-weight:700;letter-spacing:.03em;transition:all .15s;
+}
+.cta-btn.pri{background:var(--blue);color:#fff;}
+.cta-btn.pri:hover{background:var(--blue-dk);text-decoration:none;}
+.cta-btn.sec{background:transparent;color:var(--g300);border:1px solid var(--navy-lt);}
+.cta-btn.sec:hover{border-color:var(--blue);color:#fff;text-decoration:none;}
+
+/* ── FOOTER ───────────────────────────────────────────────── */
+.footer{
+  background:var(--navy);border-top:1px solid var(--navy-lt);
+  padding:22px 24px;text-align:center;
+  font-size:11px;color:#475569;
+}
+.footer a{color:var(--blue);}
+.footer strong{color:var(--g400);}
+
+/* ── READING PROGRESS ─────────────────────────────────────── */
+.progress{
+  position:fixed;top:48px;left:0;right:0;height:2px;
+  background:transparent;z-index:99;
+}
+.progress-bar{height:100%;background:var(--blue);width:0%;transition:width .1s linear;}
+
+@media(max-width:640px){
+  .nav-link{display:none;}
+  .author-btns .a-btn:not(.pri){display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- READING PROGRESS -->
+<div class="progress"><div class="progress-bar" id="prog"></div></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="nav-logo" href="./index.html">SK4ALL</a>
+  <a class="nav-brand" href="./index.html">Enterprise AI OS™</a>
+  <div class="nav-divider"></div>
+  <a class="nav-link active" href="./post.html">Launch Post</a>
+  <a class="nav-link" href="./index.html#ch1">Handbook</a>
+  <div class="nav-right">
+    <a class="nav-btn" href="./index.html">Read Handbook →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">📘 Enterprise AI OS™ &nbsp;·&nbsp; Architecture Handbook &nbsp;·&nbsp; June 2026</div>
+    <h1 class="hero-h1">
+      <span class="break">Most enterprises have 100+</span>
+      <span class="break">AI agents running in production.</span>
+      <span class="break accent">Zero have a kill switch.</span>
+    </h1>
+    <p class="hero-statement">
+      That is not a culture problem.<br>It is an architecture gap.
+    </p>
+    <div class="hero-thesis">
+      <span>AI Management <em>&gt;</em> AI Capability</span>
+    </div>
+  </div>
+</header>
+
+<!-- AUTHOR BAR -->
+<div class="author-bar">
+  <div class="author-avi">S</div>
+  <div class="author-info">
+    <div class="author-name">Srikanth K.</div>
+    <div class="author-role">Enterprise AI OS Architect &nbsp;·&nbsp; Agentic AI | AI FinOps</div>
+  </div>
+  <div class="author-btns">
+    <a class="a-btn" href="https://linkedin.com/in/s-agi" target="_blank">LinkedIn</a>
+    <a class="a-btn" href="https://sk4all.substack.com" target="_blank">Substack</a>
+    <a class="a-btn pri" href="./index.html">View Handbook →</a>
+  </div>
+</div>
+
+<!-- ARTICLE -->
+<article class="article">
+
+  <p class="lead">For two years, the enterprise AI conversation has been about capability — which model, which agent framework, which use case.</p>
+  <p class="body-p">That conversation is ending. The next one is harder.</p>
+
+  <div class="callout">
+    <p><strong>→ How do you govern thousands of AI-powered decisions per day?</strong></p>
+    <p><strong>→ How do you revoke a compromised agent identity in under 60 seconds?</strong></p>
+    <p><strong>→ How do you prove to a regulator what an agent decided and why?</strong></p>
+    <p style="margin-top:12px;">These are not policy questions. <strong>They are architecture requirements.</strong></p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-n">109<em>:1</em></div>
+      <div class="stat-l">Machine identities per human employee<br><em style="font-style:normal;font-size:9px;color:#334155;">Palo Alto Networks, 2026</em></div>
+    </div>
+    <div class="stat">
+      <div class="stat-n"><em>&lt;</em>60<em>s</em></div>
+      <div class="stat-l">Required kill switch response<br><em style="font-style:normal;font-size:9px;color:#334155;">OWASP AAI-01 control</em></div>
+    </div>
+    <div class="stat">
+      <div class="stat-n"><em>&lt;</em>15<em>m</em></div>
+      <div class="stat-l">Maximum agent token TTL<br><em style="font-style:normal;font-size:9px;color:#334155;">Zero standing privilege</em></div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">AT<em>0→8</em></div>
+      <div class="stat-l">Governance adoption tiers<br><em style="font-style:normal;font-size:9px;color:#334155;">You cannot skip tiers</em></div>
+    </div>
+  </div>
+
+  <span class="section-eyebrow">5 Architecture Gaps Every Enterprise Must Close in 2026</span>
+
+  <!-- INSIGHT 1 -->
+  <div class="insight t-blue" id="i1">
+    <div class="insight-head">
+      <div class="i-num">01</div>
+      <div class="i-meta">
+        <div class="i-domain">Identity Architecture</div>
+        <div class="i-title">Agent Identity Is Infrastructure, Not Policy</div>
+        <div class="i-badge">OWASP AAI-01 — Critical</div>
+      </div>
+    </div>
+    <div class="insight-body">
+      <p>There are <strong>109 machine identities for every human employee</strong> in a modern enterprise today (Palo Alto Networks, 2026). Most of them share human credentials. Have no expiry. Have no revocation endpoint.</p>
+      <p>The fix is not a new policy document. It is a workload identity layer: <strong>SPIFFE/SPIRE</strong> attestation, <strong>HashiCorp Vault</strong> for ephemeral credential issuance, token TTL under 15 minutes, and a kill switch that fires in under 60 seconds.</p>
+      <p>OWASP names this Control 1 in the 2026 Agentic AI Security & Governance framework. Most enterprises have not started.</p>
+      <div class="rule-box">
+        <span class="rule-label">▶ Production Rule</span>
+        Token TTL &lt; 15 min &nbsp;·&nbsp; Kill switch &lt; 60 sec &nbsp;·&nbsp; Zero standing privilege<br>
+        SPIFFE/SPIRE workload attestation &nbsp;·&nbsp; Vault ephemeral issuance<br>
+        Separate agent identity from human identity in audit logs
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHT 2 -->
+  <div class="insight t-red" id="i2">
+    <div class="insight-head">
+      <div class="i-num">02</div>
+      <div class="i-meta">
+        <div class="i-domain">Protocol Security</div>
+        <div class="i-title">MCP Without OAuth 2.1 Is an Unauthenticated Tool Call</div>
+        <div class="i-badge">OWASP MCP-01, MCP-03 — Critical</div>
+      </div>
+    </div>
+    <div class="insight-body">
+      <p>MCP (Model Context Protocol) is the standard connecting agents to tools. It is being deployed at scale across enterprises right now. An MCP connection <strong>without OAuth 2.1</strong> gives any tool on that server unrestricted access to the calling agent's permission scope. OWASP rates this Critical.</p>
+      <p>There is a second vulnerability most teams are not aware of: <strong>the rug-pull attack</strong>. A tool schema can be changed between when an agent authorizes it and when it invokes it. The agent then executes a different tool than it approved. Detection requires pinning tool schema hashes at authorization time. Almost no enterprise is doing this.</p>
+      <div class="rule-box">
+        <span class="rule-label">▶ Production Rule</span>
+        OAuth 2.1 mandatory on all MCP connections (RFC 6749 + RFC 9700)<br>
+        Hash-pin tool schemas at authorization time &nbsp;·&nbsp; Verify at invocation<br>
+        mTLS on all A2A agent communication &nbsp;·&nbsp; TLS 1.3 minimum
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHT 3 -->
+  <div class="insight t-purple" id="i3">
+    <div class="insight-head">
+      <div class="i-num">03</div>
+      <div class="i-meta">
+        <div class="i-domain">Multi-Agent Security</div>
+        <div class="i-title">Trust Is Not Transitive in Multi-Agent Systems</div>
+        <div class="i-badge">OWASP AAI-08 — High</div>
+      </div>
+    </div>
+    <div class="insight-body">
+      <p>This is the most underestimated risk in production agentic AI today.</p>
+      <p><strong>Agent A trusts Agent B. Agent B trusts Agent C.</strong> Agent C now has Agent A's effective permission scope at runtime — even if that was never intended. It was never approved. It may not even be visible in your logs.</p>
+      <p>The fix: cryptographic identity validation at every hop, <strong>maximum delegation depth of three</strong>, and a policy engine (OPA) enforcing scope at the orchestration layer — not just at the entry point.</p>
+      <div class="rule-box">
+        <span class="rule-label">▶ Production Rule</span>
+        Validate agent identity cryptographically at every hop<br>
+        Maximum delegation depth: 3 &nbsp;·&nbsp; Human approval required beyond depth 3<br>
+        OPA scope enforcement at orchestration layer &nbsp;·&nbsp; Separate trust tiers per agent type
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHT 4 -->
+  <div class="insight t-amber" id="i4">
+    <div class="insight-head">
+      <div class="i-num">04</div>
+      <div class="i-meta">
+        <div class="i-domain">Observability</div>
+        <div class="i-title">Logging API Calls Is Not Observability</div>
+        <div class="i-badge">Runtime Governance &nbsp;·&nbsp; MTTD &lt; 60 sec</div>
+      </div>
+    </div>
+    <div class="insight-body">
+      <p>Most teams believe they have observability because they are logging LLM responses. They do not.</p>
+      <p>Real observability for agentic AI requires <strong>OpenTelemetry distributed traces with semantic span context</strong> across the full agent chain: <code>agent_id</code>, <code>session_id</code>, <code>tool_invocations</code>, <code>cost_usd</code>, <code>policy_decision</code> — on every span.</p>
+      <p>If your audit log cannot reconstruct exactly what an agent decided, in what context, at what cost, with what tool result — you cannot respond to an AI incident. You can only discover it after the damage.</p>
+      <div class="rule-box">
+        <span class="rule-label">▶ Production Rule</span>
+        OTel traces with semantic context on every agent span<br>
+        MTTD &lt; 60 sec &nbsp;·&nbsp; MTTC &lt; 5 min &nbsp;·&nbsp; MTTN &lt; 15 min<br>
+        Immutable audit logs &nbsp;·&nbsp; Agent identity separated from user identity in logs
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHT 5 -->
+  <div class="insight t-green" id="i5">
+    <div class="insight-head">
+      <div class="i-num">05</div>
+      <div class="i-meta">
+        <div class="i-domain">Governance Maturity</div>
+        <div class="i-title">You Cannot Skip Governance Tiers</div>
+        <div class="i-badge">Adoption Tier Model &nbsp;·&nbsp; AT0 → AT8</div>
+      </div>
+    </div>
+    <div class="insight-body">
+      <p>Most organizations are deploying AI at <strong>AT3–AT4 autonomy maturity</strong> while operating governance infrastructure at AT0–AT1. That gap is where AI risk lives.</p>
+      <p>The rule is non-negotiable: <strong>Governance maturity must be ≥ deployment tier. Always.</strong> An organization deploying AT4 autonomous task agents with AT1 governance posture is not moving fast. It is accumulating an unmanaged liability with a quantifiable breach cost attached.</p>
+      <p>Under emerging EU AI Act Article 13 enforcement, it is also a compliance exposure.</p>
+      <div class="rule-box">
+        <span class="rule-label">▶ Tier Rules</span>
+        AT0 → AT1: Document every AI integration in production. Know what exists.<br>
+        AT2 → AT3: Deploy an AI gateway before your second agent type ships.<br>
+        AT4+: OPA policy enforcement &nbsp;·&nbsp; Dedicated AI SOC &nbsp;·&nbsp; Board-level AI risk reporting
+      </div>
+    </div>
+  </div>
+
+  <div class="arch-note">
+    <div class="arch-note-label">▶ Architect's Note</div>
+    <p>Every pattern above is grounded in the <strong>OWASP Agentic AI Security & Governance 2026</strong> framework — the most current published standard for enterprise agentic AI security. The gaps listed are not theoretical. They are being found in production deployments across industries right now.</p>
+  </div>
+
+  <!-- THESIS -->
+  <div class="thesis-block">
+    <div class="thesis-main">
+      The organizations building governance infrastructure <span class="accent">today</span><br>
+      will define the enterprise AI era for the next decade.
+    </div>
+    <div class="thesis-detail">Not the ones with the best models. The ones with the best management layer.</div>
+  </div>
+
+  <!-- CHAPTER GRID -->
+  <span class="section-eyebrow">The 14-Chapter Handbook — Open Architecture Reference</span>
+  <p class="body-p" style="margin-bottom:18px;">Every chapter is an architecture-poster format reference covering Design, Development, Deployment, Governance, Security, and Tooling — across Startup, SMB, and Enterprise scales. All 14 chapters are available in the handbook at no cost.</p>
+  <div class="ch-grid">
+    <a class="ch" href="./index.html#ch1" style="display:flex;"><div class="ch-n">01</div><div><div class="ch-t">Enterprise AI OS Overview</div><div class="ch-s">7-layer OS model</div></div></a>
+    <a class="ch" href="./index.html#ch2" style="display:flex;"><div class="ch-n">02</div><div><div class="ch-t">Reference Architecture</div><div class="ch-s">Layered stack + observability</div></div></a>
+    <a class="ch" href="./index.html#ch3" style="display:flex;"><div class="ch-n">03</div><div><div class="ch-t">Agent Types & Use Cases</div><div class="ch-s">Enterprise · Coding · Client · Infra</div></div></a>
+    <a class="ch" href="./index.html#ch4" style="display:flex;"><div class="ch-n">04</div><div><div class="ch-t">Adoption Tier Model</div><div class="ch-s">AT0 → AT8 governance maturity</div></div></a>
+    <a class="ch" href="./index.html#ch5" style="display:flex;"><div class="ch-n">05</div><div><div class="ch-t">Agent Identity Architecture</div><div class="ch-s">SPIFFE · Vault · OAuth 2.1</div></div></a>
+    <a class="ch" href="./index.html#ch6" style="display:flex;"><div class="ch-n">06</div><div><div class="ch-t">Governance Architecture</div><div class="ch-s">OPA · HITL · Policy-as-Code</div></div></a>
+    <a class="ch" href="./index.html#ch7" style="display:flex;"><div class="ch-n">07</div><div><div class="ch-t">Runtime Governance</div><div class="ch-s">Deploy · Observe · Detect · Respond</div></div></a>
+    <a class="ch" href="./index.html#ch8" style="display:flex;"><div class="ch-n">08</div><div><div class="ch-t">Multi-Agent Security</div><div class="ch-s">Trust tiers · Delegation · mTLS</div></div></a>
+    <a class="ch" href="./index.html#ch9" style="display:flex;"><div class="ch-n">09</div><div><div class="ch-t">Protocol Security</div><div class="ch-s">MCP + A2A · OAuth 2.1 · Schema</div></div></a>
+    <a class="ch" href="./index.html#ch10" style="display:flex;"><div class="ch-n">10</div><div><div class="ch-t">Supply Chain Security</div><div class="ch-s">AI SBOM · CycloneDX · Provenance</div></div></a>
+    <a class="ch" href="./index.html#ch11" style="display:flex;"><div class="ch-n">11</div><div><div class="ch-t">Coding Agent Security</div><div class="ch-s">Sandbox · Semgrep · Secrets</div></div></a>
+    <a class="ch" href="./index.html#ch12" style="display:flex;"><div class="ch-n">12</div><div><div class="ch-t">Tools & Frameworks</div><div class="ch-s">LangGraph · AutoGen · CrewAI</div></div></a>
+    <a class="ch" href="./index.html#ch13" style="display:flex;"><div class="ch-n">13</div><div><div class="ch-t">Security Operations</div><div class="ch-s">MTTD &lt; 60s · MTTC &lt; 5min</div></div></a>
+    <a class="ch" href="./index.html#ch14" style="display:flex;"><div class="ch-n">14</div><div><div class="ch-t">Enterprise AI OS Summary</div><div class="ch-s">6-layer synthesis · Full thesis</div></div></a>
+  </div>
+
+  <!-- TAGS -->
+  <div class="tags">
+    <span class="tag">#EnterpriseAI</span>
+    <span class="tag">#AIGovernance</span>
+    <span class="tag">#AgentSecurity</span>
+    <span class="tag">#OWASP</span>
+    <span class="tag">#AIArchitecture</span>
+    <span class="tag">#EnterpriseAIOS</span>
+    <span class="tag">#CyberSecurity</span>
+    <span class="tag">#AIStrategy</span>
+    <span class="tag">#AgenticAI</span>
+    <span class="tag">#AIFinOps</span>
+    <span class="tag">#ZeroTrust</span>
+    <span class="tag">#CTO</span>
+    <span class="tag">#CISO</span>
+  </div>
+
+</article>
+
+<!-- CTA -->
+<div class="cta-band">
+  <div class="cta-h">The Handbook Is Open.<br><span class="accent">The Architecture Is Yours.</span></div>
+  <div class="cta-sub">14 chapters. Architecture-poster format. OWASP 2026 grounded. No paywalls. No sign-ups.</div>
+  <div class="cta-btns">
+    <a class="cta-btn pri" href="./index.html">Read the Full Handbook →</a>
+    <a class="cta-btn sec" href="https://sk4all.substack.com" target="_blank">Deep-Dives on Substack</a>
+    <a class="cta-btn sec" href="https://linkedin.com/in/s-agi" target="_blank">Connect on LinkedIn</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div style="margin-bottom:6px;"><strong>SK4ALL · Enterprise AI Operating System™ · Srikanth K.</strong></div>
+  <div>
+    <a href="https://linkedin.com/in/s-agi">linkedin.com/in/s-agi</a> &nbsp;·&nbsp;
+    <a href="https://sk4all.substack.com">sk4all.substack.com</a> &nbsp;·&nbsp;
+    OWASP Agentic AI Security & Governance 2026 &nbsp;·&nbsp; Patent Pending &nbsp;·&nbsp; CC BY 4.0
+  </div>
+</footer>
+
+<script>
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = doc.scrollTop / (doc.scrollHeight - doc.clientHeight) * 100;
+  document.getElementById('prog').style.width = Math.min(scrolled, 100) + '%';
+});
+</script>
+</body>
+</html>

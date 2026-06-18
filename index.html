@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise AI Operating System™ | Architecture Handbook | SK4ALL</title>
+<meta name="description" content="14-chapter reference architecture for governing, securing, and scaling enterprise AI. Grounded in OWASP Agentic AI Security & Governance 2026.">
+<meta property="og:title" content="Enterprise AI Operating System™ Architecture Handbook | SK4ALL">
+<meta property="og:description" content="14 chapters: Agent Identity, Governance, Protocol Security, Supply Chain, Multi-Agent Security, Adoption Roadmap, and more. OWASP 2026 grounded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sk4all.github.io/AI-OS-Handbook/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   ENTERPRISE AI OS™ — DESIGN SYSTEM
+   SK4ALL · Srikanth K. · linkedin.com/in/s-agi
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --blue:       #1B4FE3;  --blue-dk:   #1239B0;  --blue-lt:  #EEF2FF;  --blue-xlt: #DBEAFE;
+  --purple:     #7C3AED;  --purple-dk: #5B21B6;  --purple-lt:#F5F3FF;
+  --amber:      #D97706;  --amber-dk:  #B45309;  --amber-lt: #FFFBEB;
+  --green:      #059669;  --green-dk:  #047857;  --green-lt: #ECFDF5;
+  --red:        #DC2626;  --red-dk:    #B91C1C;  --red-lt:   #FEF2F2;
+  --teal:       #0891B2;  --teal-lt:   #E0F2FE;
+  --orange:     #EA580C;  --orange-lt: #FFF7ED;
+  --navy:       #0B1220;  --navy-md:   #1E293B;  --navy-lt:  #2D3748;
+  --g900:  #1E293B;  --g700: #334155;  --g600: #475569;
+  --g500:  #64748B;  --g400: #94A3B8;  --g300: #CBD5E1;
+  --g200:  #E2E8F0;  --g100: #F1F5F9;  --g50:  #F8FAFC;
+  --white: #FFFFFF;
+  --page-bg: #dde2eb;
+  --font: 'Manrope', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --page-w: 1280px;
+  --r: 8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:14px;}
+body{font-family:var(--font);background:var(--page-bg);color:var(--navy);line-height:1.5;}
+a{color:var(--blue);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ── NAVIGATION ──────────────────────────────────────────── */
+.site-nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:var(--navy);border-bottom:2px solid var(--blue);
+  height:48px;display:flex;align-items:center;padding:0 20px;gap:10px;
+}
+.nav-brand{display:flex;align-items:center;gap:8px;flex-shrink:0;text-decoration:none;}
+.nav-logo{background:var(--blue);color:#fff;font-size:10px;font-weight:900;
+  padding:3px 7px;border-radius:4px;letter-spacing:.05em;font-family:var(--font);}
+.nav-name{color:#fff;font-size:11px;font-weight:700;letter-spacing:.03em;white-space:nowrap;}
+.nav-name span{color:var(--g400);font-weight:400;}
+.nav-div{width:1px;height:20px;background:var(--navy-lt);flex-shrink:0;}
+.nav-chapters{display:flex;gap:3px;overflow-x:auto;flex:1;scrollbar-width:none;}
+.nav-chapters::-webkit-scrollbar{display:none;}
+.nav-ch{display:flex;align-items:center;gap:4px;color:var(--g500);font-size:9px;font-weight:600;
+  text-decoration:none;padding:3px 7px;border-radius:4px;white-space:nowrap;
+  border:1px solid transparent;transition:all .12s;letter-spacing:.01em;}
+.nav-ch:hover,.nav-ch.active{color:#fff;background:rgba(27,79,227,.2);border-color:rgba(27,79,227,.4);text-decoration:none;}
+.nav-ch .n{width:15px;height:15px;border-radius:50%;background:var(--navy-lt);
+  color:#fff;font-size:8px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nav-cta{background:var(--blue);color:#fff;font-size:10px;font-weight:700;
+  border:none;padding:5px 12px;border-radius:4px;cursor:pointer;
+  white-space:nowrap;flex-shrink:0;letter-spacing:.02em;text-decoration:none;
+  display:inline-flex;align-items:center;}
+.nav-cta:hover{background:var(--blue-dk);text-decoration:none;color:#fff;}
+
+/* ── HERO ────────────────────────────────────────────────── */
+.hero{
+  background:var(--navy);padding-top:48px;min-height:100vh;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:radial-gradient(ellipse 70% 55% at 65% 40%, rgba(27,79,227,.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-inner{
+  max-width:var(--page-w);width:100%;margin:0 auto;
+  padding:60px 48px 48px;flex:1;display:grid;
+  grid-template-columns:1fr 420px;gap:40px;align-items:start;
+}
+.hero-sk{font-size:11px;font-weight:900;color:var(--blue);letter-spacing:.14em;margin-bottom:20px;text-transform:uppercase;}
+.hero-title{font-size:52px;font-weight:900;color:#fff;line-height:1.04;letter-spacing:-.03em;margin-bottom:10px;}
+.hero-title em{color:var(--blue);font-style:normal;display:block;}
+.hero-sub{font-size:14px;color:var(--g400);margin-bottom:8px;font-weight:400;}
+.hero-tagline{font-size:12px;color:var(--g500);margin-bottom:28px;}
+.thesis{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(27,79,227,.12);border:1px solid rgba(27,79,227,.3);
+  padding:10px 16px;border-radius:6px;margin-bottom:36px;
+}
+.thesis-text{font-size:13px;font-weight:700;color:#fff;letter-spacing:.02em;}
+.thesis-text span{color:var(--blue);}
+.hero-pillars{display:flex;flex-direction:column;gap:0;}
+.hero-pillar{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.hero-pillar:last-child{border-bottom:none;}
+.p-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.p-label{font-size:9.5px;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase;width:130px;}
+.p-desc{font-size:9px;color:var(--g500);}
+
+/* Hero right — chapter grid */
+.hero-toc{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:20px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.hero-toc-title{font-size:9px;font-weight:800;color:var(--g500);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.toc-ch{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;padding:7px 10px;border-radius:5px;
+  border:1px solid transparent;transition:all .12s;
+}
+.toc-ch:hover{background:rgba(27,79,227,.12);border-color:rgba(27,79,227,.3);text-decoration:none;}
+.toc-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-weight:800;flex-shrink:0;}
+.toc-label{font-size:10px;font-weight:600;color:var(--g300);line-height:1.3;}
+.toc-domain{font-size:8px;color:var(--g600);margin-top:1px;}
+
+/* Hero footer band */
+.hero-band{
+  background:rgba(27,79,227,.08);border-top:1px solid rgba(27,79,227,.2);
+  padding:14px 48px;max-width:var(--page-w);width:100%;margin:0 auto;align-self:flex-end;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.hero-band-text{font-size:11px;color:var(--g400);}
+.hero-band-text strong{color:var(--blue);}
+.hero-scroll{font-size:11px;color:var(--g600);display:flex;align-items:center;gap:6px;}
+
+/* ── PAGE WRAPPER ────────────────────────────────────────── */
+.handbook{padding:20px 0 32px;}
+
+/* ── CHAPTER CARD ────────────────────────────────────────── */
+.chapter{
+  max-width:var(--page-w);margin:0 auto 20px;
+  background:var(--white);border-radius:var(--r);overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.04);
+  scroll-margin-top:52px;
+}
+
+/* ── CHAPTER HEADER ──────────────────────────────────────── */
+.ch-hdr{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 22px 12px;border-bottom:1px solid var(--g200);
+  border-left:4px solid transparent;
+  position:relative;
+}
+.ch-n{
+  font-size:44px;font-weight:900;line-height:1;letter-spacing:-.04em;
+  opacity:.12;flex-shrink:0;width:56px;text-align:right;padding-top:3px;
+}
+.ch-h{flex:1;}
+.ch-eye{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px;}
+.ch-title{font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.12;}
+.ch-subtitle{font-size:11px;color:var(--g500);margin-top:5px;font-weight:500;line-height:1.45;max-width:900px;}
+.ch-tags{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.ch-tag{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  padding:2px 8px;border-radius:100px;color:#fff;}
+
+/* ── CHAPTER BODY ────────────────────────────────────────── */
+.ch-body{display:grid;grid-template-columns:340px 1fr 272px;border-top:none;}
+.ch-col{padding:16px 18px;}
+.ch-col-diag{border-right:1px solid var(--g200);}
+.ch-col-guide{border-right:1px solid var(--g200);}
+.col-hd{
+  font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--g200);
+}
+
+/* ── GUIDANCE GRID ───────────────────────────────────────── */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.gc{padding:10px 12px;border-radius:6px;border:1px solid var(--g200);background:var(--g50);}
+.gc-hd{display:flex;align-items:center;gap:5px;font-size:8.5px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px;}
+.gc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.gc ul{list-style:none;display:flex;flex-direction:column;gap:3px;}
+.gc ul li{font-size:10px;line-height:1.35;color:var(--g700);padding-left:11px;position:relative;}
+.gc ul li::before{content:'›';position:absolute;left:1px;color:var(--g400);}
+
+/* ── SEGMENTS ────────────────────────────────────────────── */
+.seg{margin-bottom:12px;}
+.seg:last-child{margin-bottom:0;}
+.seg-tag{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;
+  padding:2px 7px;border-radius:3px;margin-bottom:6px;display:inline-block;}
+.st-startup {background:#DCFCE7;color:#14532D;}
+.st-smb     {background:#FEF3C7;color:#92400E;}
+.st-ent     {background:#DBEAFE;color:#1E3A8A;}
+.seg ul{list-style:none;display:flex;flex-direction:column;gap:3px;}
+.seg ul li{font-size:10px;line-height:1.35;color:var(--g700);padding-left:11px;position:relative;}
+.seg ul li::before{content:'·';position:absolute;left:2px;color:var(--g400);font-size:14px;line-height:1;top:1px;}
+
+/* ── REFS BAR ────────────────────────────────────────────── */
+.ch-refs{
+  border-top:1px solid var(--g200);background:var(--g50);
+  padding:9px 20px;display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;
+}
+.rg{display:flex;flex-direction:column;gap:4px;}
+.rg-l{font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--g500);}
+.rtags{display:flex;flex-wrap:wrap;gap:3px;}
+.rtag{font-size:8.5px;font-weight:600;padding:2px 7px;border-radius:3px;border:1px solid transparent;
+  white-space:nowrap;font-family:var(--mono);letter-spacing:.01em;}
+.rt-o{background:#FEF2F2;color:#991B1B;border-color:#FECACA;}
+.rt-g{background:#F0FDF4;color:#14532D;border-color:#A7F3D0;}
+.rt-t{background:#EEF2FF;color:#1E3A8A;border-color:#BFDBFE;}
+
+/* ── INSIGHT STRIP ───────────────────────────────────────── */
+.ch-insight{
+  border-top:1px solid var(--g200);background:var(--navy);
+  padding:9px 20px;display:flex;align-items:center;gap:10px;
+}
+.insight-icon{color:var(--blue);font-size:12px;font-weight:900;flex-shrink:0;}
+.insight-text{font-size:8px;font-weight:700;color:var(--blue);letter-spacing:.01em;line-height:1.4;flex:1;}
+
+/* ── CHAPTER FOOTER ──────────────────────────────────────── */
+.ch-ft{
+  border-top:1px solid var(--g200);background:var(--navy-md);
+  padding:6px 20px;display:flex;align-items:center;justify-content:space-between;
+}
+.ch-ft .sk{font-size:10px;font-weight:800;color:var(--blue);letter-spacing:.04em;}
+.ch-ft .mid{font-size:9px;color:var(--g600);}
+.ch-ft .rt{font-size:9px;color:var(--g600);}
+
+/* ── THEME COLORS ────────────────────────────────────────── */
+.t-blue .ch-hdr   {background:var(--blue-lt);border-left-color:var(--blue);}
+.t-blue .ch-n,.t-blue .ch-title{color:var(--blue-dk);}
+.t-blue .ch-eye,.t-blue .col-hd{color:var(--blue);}
+.t-blue .ch-tag   {background:var(--blue);}
+
+.t-purple .ch-hdr  {background:var(--purple-lt);border-left-color:var(--purple);}
+.t-purple .ch-n,.t-purple .ch-title{color:var(--purple-dk);}
+.t-purple .ch-eye,.t-purple .col-hd{color:var(--purple);}
+.t-purple .ch-tag  {background:var(--purple);}
+
+.t-amber .ch-hdr   {background:var(--amber-lt);border-left-color:var(--amber);}
+.t-amber .ch-n,.t-amber .ch-title{color:var(--amber-dk);}
+.t-amber .ch-eye,.t-amber .col-hd{color:var(--amber);}
+.t-amber .ch-tag   {background:var(--amber);}
+
+.t-green .ch-hdr   {background:var(--green-lt);border-left-color:var(--green);}
+.t-green .ch-n,.t-green .ch-title{color:var(--green-dk);}
+.t-green .ch-eye,.t-green .col-hd{color:var(--green);}
+.t-green .ch-tag   {background:var(--green);}
+
+.t-red .ch-hdr     {background:var(--red-lt);border-left-color:var(--red);}
+.t-red .ch-n,.t-red .ch-title{color:var(--red-dk);}
+.t-red .ch-eye,.t-red .col-hd{color:var(--red);}
+.t-red .ch-tag     {background:var(--red);}
+
+/* ── DIAGRAM ELEMENTS ────────────────────────────────────── */
+/* Layer stack */
+.layer-stack{display:flex;flex-direction:column;gap:5px;margin-top:4px;}
+.stack-layer{
+  padding:9px 12px;border-radius:5px;display:flex;justify-content:space-between;
+  align-items:center;gap:8px;
+}
+.sl-name{font-size:9px;font-weight:800;color:#fff;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;}
+.sl-sub{font-size:8px;color:rgba(255,255,255,.55);text-align:right;}
+.stack-note{font-size:8px;color:var(--g500);text-align:center;margin-top:6px;font-style:italic;}
+
+/* Identity flow */
+.id-flow{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0;}
+.id-node{
+  width:100%;padding:9px 14px;border-radius:7px;border:2px solid transparent;
+  text-align:center;font-size:10px;font-weight:700;
+}
+.id-arrow{font-size:16px;color:var(--g300);line-height:1;}
+
+/* Governance hierarchy */
+.gov-flow{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:4px;}
+.gf-node{
+  width:88%;padding:8px 12px;border-radius:6px;text-align:center;
+  font-size:10px;font-weight:700;
+}
+.gf-desc{font-size:8px;font-weight:400;margin-top:2px;opacity:.8;}
+.gf-arrow{font-size:16px;color:var(--g300);}
+
+/* Phases (runtime / coding) */
+.phases{display:flex;flex-direction:column;gap:5px;}
+.phase-row{
+  padding:10px 14px;border-radius:7px;font-size:13px;font-weight:800;
+  color:#fff;text-align:center;letter-spacing:.04em;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ph-sub{font-size:9px;font-weight:500;opacity:.7;letter-spacing:.02em;}
+.phase-arrow{font-size:18px;color:var(--g300);text-align:center;line-height:1.4;}
+
+/* Agent types grid */
+.agent-types{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:4px;}
+.at-col{}
+.at-hd{
+  padding:7px 5px;border-radius:5px;text-align:center;
+  font-size:8px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:4px;
+}
+.at-section{background:var(--g50);border:1px solid var(--g200);border-radius:4px;padding:5px 5px;margin-bottom:4px;}
+.at-sl{font-size:7px;font-weight:800;color:var(--g500);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;}
+.at-item{font-size:8px;color:var(--g700);padding-left:8px;position:relative;line-height:1.3;margin-bottom:1px;}
+.at-item::before{content:'·';position:absolute;left:1px;color:var(--g400);}
+
+/* Adoption tiers */
+.tier-row{display:flex;gap:4px;margin-top:4px;}
+.tier-col{flex:1;border-radius:6px;overflow:hidden;}
+.tier-hd{padding:8px 6px;text-align:center;}
+.tier-num{font-size:9px;font-weight:800;letter-spacing:.04em;}
+.tier-name{font-size:10px;font-weight:800;margin-top:1px;}
+.tier-body{padding:6px 6px;background:var(--g50);border:1px solid var(--g200);border-top:none;border-radius:0 0 6px 6px;}
+.tier-row-label{font-size:7px;font-weight:800;color:var(--g500);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 2px;}
+.tier-val{font-size:8px;color:var(--g700);line-height:1.3;}
+
+/* Protocol diagram */
+.proto-flow{display:flex;align-items:center;gap:6px;margin:8px 0 12px;}
+.proto-node{
+  flex:1;padding:10px 6px;border-radius:7px;border:2px solid transparent;
+  text-align:center;font-size:9.5px;font-weight:700;
+}
+.proto-arrow{color:var(--g300);font-size:18px;font-weight:300;flex-shrink:0;}
+.proto-table{width:100%;border-collapse:collapse;}
+.proto-table td,.proto-table th{padding:5px 7px;text-align:left;font-size:8.5px;border-bottom:1px solid var(--g200);}
+.proto-table th{font-weight:800;color:var(--g500);font-size:8px;text-transform:uppercase;letter-spacing:.06em;background:var(--g50);}
+.proto-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-weight:700;font-size:8px;color:#fff;}
+
+/* Supply chain pipeline */
+.pipeline{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;margin:4px 0 8px;}
+.pipe-stage{
+  flex:1;min-width:0;padding:8px 4px;border-radius:5px;border:1.5px solid transparent;
+  text-align:center;font-size:8px;font-weight:700;line-height:1.3;
+}
+.pipe-arrow{color:var(--g300);font-size:14px;flex-shrink:0;}
+
+/* Multi-agent diagram */
+.ma-diagram{position:relative;height:220px;margin:4px 0;}
+.ma-node{
+  position:absolute;padding:8px 10px;border-radius:7px;border:2px solid transparent;
+  font-size:9px;font-weight:700;text-align:center;line-height:1.3;
+}
+
+/* Tools grid */
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px;}
+.tool-card{
+  background:var(--white);border:1px solid var(--g200);border-radius:7px;
+  padding:9px 10px;transition:box-shadow .15s;
+}
+.tool-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.1);}
+.tc-cat{font-size:7px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+  padding:2px 6px;border-radius:3px;margin-bottom:5px;display:inline-block;}
+.tc-name{font-size:11px;font-weight:800;color:var(--g900);margin-bottom:4px;}
+.tc-repo{font-size:8px;color:var(--blue);font-family:var(--mono);}
+
+/* SOC cycle */
+.soc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;}
+.soc-card{padding:10px 12px;border-radius:7px;border:1.5px solid transparent;}
+.soc-n{font-size:9.5px;font-weight:800;margin-bottom:5px;}
+.soc-items{list-style:none;display:flex;flex-direction:column;gap:3px;}
+.soc-items li{font-size:9px;color:var(--g700);padding-left:10px;position:relative;}
+.soc-items li::before{content:'›';position:absolute;left:1px;color:var(--g400);}
+
+/* Key stat box */
+.key-stat{
+  background:var(--navy);padding:10px 12px;border-radius:6px;margin-top:10px;
+}
+.ks-l{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--g400);margin-bottom:3px;}
+.ks-v{font-size:11px;font-weight:600;color:#fff;line-height:1.4;}
+.ks-v em{color:var(--blue);font-style:normal;}
+
+/* Rule box */
+.rule-box{
+  background:var(--navy);padding:10px 14px;border-radius:6px;
+  font-size:11px;font-weight:700;color:#fff;text-align:center;margin-top:8px;
+  border-left:3px solid var(--blue);
+}
+.rule-box span{color:var(--blue);}
+
+/* ── SITE FOOTER ─────────────────────────────────────────── */
+.site-footer{
+  background:var(--navy);border-top:2px solid var(--blue);
+  padding:40px 48px;max-width:var(--page-w);margin:0 auto;
+}
+.footer-inner{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:start;}
+.footer-brand{font-size:22px;font-weight:900;color:#fff;letter-spacing:-.01em;margin-bottom:6px;}
+.footer-brand span{color:var(--blue);}
+.footer-desc{font-size:12px;color:var(--g500);max-width:480px;line-height:1.55;}
+.footer-thesis{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(27,79,227,.12);border:1px solid rgba(27,79,227,.25);
+  padding:8px 14px;border-radius:5px;margin-top:14px;
+}
+.footer-thesis-text{font-size:12px;font-weight:700;color:#fff;}
+.footer-thesis-text span{color:var(--blue);}
+.footer-links{display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+.footer-link{color:var(--g400);font-size:11px;font-weight:600;text-decoration:none;}
+.footer-link:hover{color:#fff;}
+.footer-bottom{
+  border-top:1px solid var(--navy-lt);margin-top:28px;padding-top:16px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:9px;color:var(--g600);
+}
+.footer-owasp{
+  font-size:9px;font-family:var(--mono);
+  background:rgba(27,79,227,.12);padding:3px 8px;border-radius:3px;color:var(--g400);
+}
+
+/* ── PRINT ───────────────────────────────────────────────── */
+@media print {
+  .site-nav,.hero,.site-footer{display:none;}
+  .handbook{padding:0;}
+  .chapter{max-width:100%;margin:0;box-shadow:none;border-radius:0;page-break-after:always;}
+  .chapter:last-child{page-break-after:avoid;}
+  body{background:#fff;}
+}
+
+/* ── RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width:1000px){
+  .ch-body{grid-template-columns:1fr;} 
+  .ch-col-diag,.ch-col-guide{border-right:none;border-bottom:1px solid var(--g200);}
+  .hero-inner{grid-template-columns:1fr;}
+  .hero-toc{display:none;}
+  .agent-types{grid-template-columns:repeat(3,1fr);}
+  .tier-row{flex-wrap:wrap;}
+  .tier-col{flex:0 0 calc(50% - 2px);}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAVIGATION ═══════════════ -->
+<nav class="site-nav">
+  <a href="#hero" class="nav-brand">
+    <div class="nav-logo">SK4ALL</div>
+    <div class="nav-name">Enterprise AI Operating System™ <span>Handbook</span></div>
+  </a>
+  <div class="nav-div"></div>
+  <div class="nav-chapters">
+    <a href="#ch1"  class="nav-ch"><span class="n">1</span>AI OS Overview</a>
+    <a href="#ch2"  class="nav-ch"><span class="n">2</span>Reference Architecture</a>
+    <a href="#ch3"  class="nav-ch"><span class="n">3</span>Agent Types</a>
+    <a href="#ch4"  class="nav-ch"><span class="n">4</span>Adoption Tiers</a>
+    <a href="#ch5"  class="nav-ch"><span class="n">5</span>Identity</a>
+    <a href="#ch6"  class="nav-ch"><span class="n">6</span>Governance</a>
+    <a href="#ch7"  class="nav-ch"><span class="n">7</span>Runtime</a>
+    <a href="#ch8"  class="nav-ch"><span class="n">8</span>Multi-Agent</a>
+    <a href="#ch9"  class="nav-ch"><span class="n">9</span>Protocol Security</a>
+    <a href="#ch10" class="nav-ch"><span class="n">10</span>Supply Chain</a>
+    <a href="#ch11" class="nav-ch"><span class="n">11</span>Coding Agents</a>
+    <a href="#ch12" class="nav-ch"><span class="n">12</span>Tools &amp; Frameworks</a>
+    <a href="#ch13" class="nav-ch"><span class="n">13</span>Security Ops</a>
+    <a href="#ch14" class="nav-ch"><span class="n">14</span>AI OS Summary</a>
+  </div>
+  <a href="https://linkedin.com/in/s-agi" target="_blank" class="nav-cta">Connect →</a>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="hero" class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="hero-sk">SK4ALL · Enterprise AI · 2026</div>
+      <h1 class="hero-title">Building Enterprise AI<em>Applications Safely</em></h1>
+      <p class="hero-sub">Enterprise AI Operating System™ — 14 Reference Architecture Chapters</p>
+      <p class="hero-tagline">OWASP Agentic AI Security &amp; Governance 2026 · Patent Pending · Public GitHub References Throughout</p>
+      <div class="thesis">
+        <div class="thesis-text"><span>AI Management</span> &gt; AI Capability — The management layer is the competitive moat, not the model.</div>
+      </div>
+      <div class="hero-pillars">
+        <div class="hero-pillar"><div class="p-dot" style="background:var(--blue)"></div><div class="p-label">Agents</div><div class="p-desc">Intelligent, goal-driven agents that act and learn</div></div>
+        <div class="hero-pillar"><div class="p-dot" style="background:var(--teal)"></div><div class="p-label">Identity</div><div class="p-desc">Verifiable identity, access &amp; trust for every agent</div></div>
+        <div class="hero-pillar"><div class="p-dot" style="background:var(--purple)"></div><div class="p-label">Governance</div><div class="p-desc">Policies, approval &amp; compliance at every step</div></div>
+        <div class="hero-pillar"><div class="p-dot" style="background:var(--orange)"></div><div class="p-label">Runtime Controls</div><div class="p-desc">Observe, detect &amp; respond in real time</div></div>
+        <div class="hero-pillar"><div class="p-dot" style="background:var(--green)"></div><div class="p-label">Supply Chain</div><div class="p-desc">Provenance, SBOM &amp; trusted execution pipeline</div></div>
+        <div class="hero-pillar"><div class="p-dot" style="background:var(--red)"></div><div class="p-label">Enterprise Scale</div><div class="p-desc">Operate securely across environments &amp; regions</div></div>
+      </div>
+    </div>
+    <div class="hero-toc">
+      <div class="hero-toc-title">14 Architecture Chapters</div>
+      <a href="#ch1"  class="toc-ch"><div class="toc-num" style="background:var(--blue);color:#fff">1</div><div><div class="toc-label">Enterprise AI OS Overview</div><div class="toc-domain">7-Layer Architecture Model</div></div></a>
+      <a href="#ch2"  class="toc-ch"><div class="toc-num" style="background:var(--blue);color:#fff">2</div><div><div class="toc-label">Enterprise AI Reference Architecture</div><div class="toc-domain">System Blueprint · Control Plane</div></div></a>
+      <a href="#ch3"  class="toc-ch"><div class="toc-num" style="background:var(--red);color:#fff">3</div><div><div class="toc-label">Agent Types &amp; Use Cases</div><div class="toc-domain">Trust Tiers · Security Requirements</div></div></a>
+      <a href="#ch4"  class="toc-ch"><div class="toc-num" style="background:var(--amber);color:#fff">4</div><div><div class="toc-label">Adoption Tier Model AT0–AT8</div><div class="toc-domain">Governance Maturity · Deployment Tiers</div></div></a>
+      <a href="#ch5"  class="toc-ch"><div class="toc-num" style="background:var(--purple);color:#fff">5</div><div><div class="toc-label">Agent Identity Architecture</div><div class="toc-domain">NHI · SPIFFE · Vault · Zero Trust</div></div></a>
+      <a href="#ch6"  class="toc-ch"><div class="toc-num" style="background:var(--purple);color:#fff">6</div><div><div class="toc-label">Governance Architecture</div><div class="toc-domain">OPA · HITL · Policy-as-Code</div></div></a>
+      <a href="#ch7"  class="toc-ch"><div class="toc-num" style="background:var(--orange);color:#fff">7</div><div><div class="toc-label">Runtime Governance &amp; Controls</div><div class="toc-domain">OpenTelemetry · Kill Switch · MTTD</div></div></a>
+      <a href="#ch8"  class="toc-ch"><div class="toc-num" style="background:var(--red);color:#fff">8</div><div><div class="toc-label">Multi-Agent Security</div><div class="toc-domain">Trust Transitivity · mTLS · OWASP AAI-08</div></div></a>
+      <a href="#ch9"  class="toc-ch"><div class="toc-num" style="background:var(--red);color:#fff">9</div><div><div class="toc-label">Protocol Security — MCP + A2A</div><div class="toc-domain">OAuth 2.1 · Schema Pinning · Rug-Pull</div></div></a>
+      <a href="#ch10" class="toc-ch"><div class="toc-num" style="background:var(--green);color:#fff">10</div><div><div class="toc-label">Supply Chain Security</div><div class="toc-domain">AI SBOM · Model Provenance · EU AI Act</div></div></a>
+      <a href="#ch11" class="toc-ch"><div class="toc-num" style="background:var(--red);color:#fff">11</div><div><div class="toc-label">Coding Agent Security</div><div class="toc-domain">Sandbox · SAST · Secrets · Human Gate</div></div></a>
+      <a href="#ch12" class="toc-ch"><div class="toc-num" style="background:var(--blue);color:#fff">12</div><div><div class="toc-label">Tools &amp; Frameworks</div><div class="toc-domain">9 Open Source GitHub References</div></div></a>
+      <a href="#ch13" class="toc-ch"><div class="toc-num" style="background:var(--red);color:#fff">13</div><div><div class="toc-label">Security Operations Model</div><div class="toc-domain">Detect · Analyze · Respond · Learn</div></div></a>
+      <a href="#ch14" class="toc-ch"><div class="toc-num" style="background:var(--blue);color:#fff">14</div><div><div class="toc-label">Enterprise AI OS Summary</div><div class="toc-domain">AI Management &gt; AI Capability</div></div></a>
+    </div>
+  </div>
+  <div class="hero-band" style="max-width:var(--page-w);margin:0 auto;width:100%;padding:14px 48px;">
+    <div class="hero-band-text">Grounded in <strong>OWASP Agentic AI Security &amp; Governance 2026</strong> · All GitHub references are public repositories · CC BY 4.0</div>
+    <div class="hero-scroll">Scroll to begin ↓</div>
+  </div>
+</section>
+
+<!-- ═══════════════ HANDBOOK ═══════════════ -->
+<main class="handbook">
+
+<!-- ─────────── CH 1 — ENTERPRISE AI OS OVERVIEW ─────────── -->
+<section id="ch1" class="chapter t-blue">
+  <div class="ch-hdr">
+    <div class="ch-n">01</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 1 · Architecture · Foundation</div>
+      <h2 class="ch-title">Enterprise AI Operating System™ Overview</h2>
+      <p class="ch-subtitle">The 7-layer management layer that governs, secures, and scales enterprise AI. Models and agents are tenants — not the system itself.</p>
+      <div class="ch-tags"><span class="ch-tag">Architecture</span><span class="ch-tag">AI Management</span><span class="ch-tag">7-Layer Model</span><span class="ch-tag">OWASP 2026</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">The 7-Layer AI OS Stack</div>
+      <div class="layer-stack">
+        <div class="stack-layer" style="background:#1239B0"><span class="sl-name">Layer 1 · User Experience</span><span class="sl-sub">Copilots · Chat · Search</span></div>
+        <div class="stack-layer" style="background:#1B4FE3"><span class="sl-name">Layer 2 · Agent Layer</span><span class="sl-sub">Task · Coding · Chat</span></div>
+        <div class="stack-layer" style="background:#0891B2"><span class="sl-name">Layer 3 · Orchestration</span><span class="sl-sub">LangGraph · AutoGen</span></div>
+        <div class="stack-layer" style="background:#7C3AED"><span class="sl-name">Layer 4 · Governance ◄ Mgmt Plane</span><span class="sl-sub">OPA · HITL · Audit</span></div>
+        <div class="stack-layer" style="background:#D97706"><span class="sl-name">Layer 5 · AI FinOps</span><span class="sl-sub">Cost · Token · Routing</span></div>
+        <div class="stack-layer" style="background:#DC2626"><span class="sl-name">Layer 6 · Security</span><span class="sl-sub">Identity · Auth · DLP</span></div>
+        <div class="stack-layer" style="background:#0F172A;border:1px solid #334155"><span class="sl-name">Layer 7 · Enterprise Systems</span><span class="sl-sub">CRM · ERP · HRIS · KB</span></div>
+      </div>
+      <div class="stack-note">← AI OS Management Plane spans all 7 layers →</div>
+      <div class="key-stat" style="margin-top:12px">
+        <div class="ks-l">Core Architecture Law</div>
+        <div class="ks-v">Agents are <em>tenants</em>. The OS is the management layer. Models and agents are not the system — they run inside it.</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Design</div><ul><li>Separate concerns across 7 distinct layers — never collapse governance into orchestration</li><li>Define versioned API contracts at every layer boundary before building features</li><li>Design governance-first: build audit hooks before shipping capabilities</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Event-driven patterns for cross-layer communication — no synchronous coupling</li><li>Publish agent capability declarations at registration, not at call time</li><li>Abstract all model providers behind a gateway interface from day one</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Roll out layer-by-layer, not feature-by-feature — sequence matters</li><li>Require compliance attestation before promoting to the next layer</li><li>Blue/green deployments for governance policy updates — zero-downtime rollback</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>Charter an AI Governance Council: CTO, CISO, Legal Counsel, Business Sponsor</li><li>Enforce policy-as-code using OPA — no manual policy exceptions in production</li><li>Quarterly AI risk reviews with board-level visibility and reporting</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Zero trust between all 7 layers — no implicit trust across any boundary</li><li>Encrypt data at rest and in transit at every layer boundary without exception</li><li>No direct database access across layers — all access via versioned API contracts</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>Gateway: Portkey / LiteLLM · Policy: OPA · Secrets: HashiCorp Vault</li><li>Orchestration: LangGraph / AutoGen · Governance: Credo AI / Zenity</li><li>Observability: OpenTelemetry + Grafana + Loki</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Pick one approved LLM and document it</li><li>Write a one-page AI use policy this week</li><li>Log every AI API call — you can't govern what you can't see</li><li>Define who approves new AI tools before someone just installs one</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Deploy an AI gateway to centralize all LLM calls</li><li>Form an AI Governance Council (even if it's 3 people)</li><li>Measure cost per AI task from day one — not cost per seat</li><li>Implement audit logging before expanding agent autonomy</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Implement all 7 layers with formal ownership documented per layer</li><li>Zero trust enforcement between every layer boundary</li><li>Sub-60-second anomaly detection on agent behavior</li><li>Board-level AI risk reporting on a quarterly cadence</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-01 Agent Identity</span><span class="rtag rt-o">AAI-06 Audit Logging</span><span class="rtag rt-o">AAI-10 Governance Framework</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">owasp/www-project-agentic-ai</span><span class="rtag rt-g">langchain-ai/langgraph</span><span class="rtag rt-g">open-policy-agent/opa</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">Portkey</span><span class="rtag rt-t">LiteLLM</span><span class="rtag rt-t">HashiCorp Vault</span><span class="rtag rt-t">OPA</span><span class="rtag rt-t">OpenTelemetry</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">Architecture Law: Agents never touch enterprise data directly. The governance layer is the security boundary between agents and production systems — not a policy document.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 1 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 2 — REFERENCE ARCHITECTURE ─────────── -->
+<section id="ch2" class="chapter t-blue">
+  <div class="ch-hdr">
+    <div class="ch-n">02</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 2 · Architecture · System Design</div>
+      <h2 class="ch-title">Enterprise AI Reference Architecture</h2>
+      <p class="ch-subtitle">Agents never hold direct database connections — every access flows through the governance control plane.</p>
+      <div class="ch-tags"><span class="ch-tag">System Design</span><span class="ch-tag">API Gateway</span><span class="ch-tag">Service Mesh</span><span class="ch-tag">Control Plane</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">System Architecture</div>
+      <svg viewBox="0 0 300 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;" font-family="Manrope,sans-serif">
+        <!-- Users top -->
+        <rect x="75" y="2" width="150" height="24" rx="4" fill="#EEF2FF" stroke="#1B4FE3" stroke-width="1.5"/>
+        <text x="150" y="18" text-anchor="middle" font-size="9" font-weight="700" fill="#1239B0">USER / APPLICATION</text>
+        <line x1="150" y1="26" x2="150" y2="40" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="145,38 155,38 150,43" fill="#94A3B8"/>
+        <!-- API Gateway -->
+        <rect x="35" y="43" width="230" height="26" rx="4" fill="#1B4FE3"/>
+        <text x="150" y="59" text-anchor="middle" font-size="9.5" font-weight="700" fill="white">AI GATEWAY / API MANAGEMENT</text>
+        <text x="248" y="59" font-size="7.5" fill="rgba(255,255,255,.55)">WAF · Auth</text>
+        <!-- Agents -->
+        <line x1="150" y1="69" x2="150" y2="82" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="145,80 155,80 150,85" fill="#94A3B8"/>
+        <rect x="2" y="85" width="86" height="24" rx="4" fill="#DBEAFE" stroke="#1B4FE3" stroke-width="1"/>
+        <text x="45" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E3A8A">TASK AGENT</text>
+        <rect x="106" y="85" width="88" height="24" rx="4" fill="#DBEAFE" stroke="#1B4FE3" stroke-width="1"/>
+        <text x="150" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E3A8A">CODING AGENT</text>
+        <rect x="212" y="85" width="86" height="24" rx="4" fill="#DBEAFE" stroke="#1B4FE3" stroke-width="1"/>
+        <text x="255" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E3A8A">CHAT AGENT</text>
+        <rect x="0" y="82" width="300" height="32" rx="4" fill="none" stroke="#1B4FE3" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="4" y="92" font-size="7" fill="#1B4FE3" font-weight="700">AGENT CLUSTER</text>
+        <!-- Control plane -->
+        <line x1="45" y1="109" x2="45" y2="122" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="150" y1="109" x2="150" y2="122" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="255" y1="109" x2="255" y2="122" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="45" y1="122" x2="255" y2="122" stroke="#CBD5E1" stroke-width="1"/>
+        <line x1="150" y1="122" x2="150" y2="132" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="145,130 155,130 150,135" fill="#94A3B8"/>
+        <rect x="2" y="135" width="66" height="22" rx="3" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1"/>
+        <text x="35" y="150" text-anchor="middle" font-size="8" font-weight="700" fill="#5B21B6">GOVERNANCE</text>
+        <rect x="72" y="135" width="64" height="22" rx="3" fill="#FEF2F2" stroke="#DC2626" stroke-width="1"/>
+        <text x="104" y="150" text-anchor="middle" font-size="8" font-weight="700" fill="#991B1B">SECURITY</text>
+        <rect x="140" y="135" width="64" height="22" rx="3" fill="#FFFBEB" stroke="#D97706" stroke-width="1"/>
+        <text x="172" y="150" text-anchor="middle" font-size="8" font-weight="700" fill="#92400E">AI FINOPS</text>
+        <rect x="208" y="135" width="90" height="22" rx="3" fill="#ECFDF5" stroke="#059669" stroke-width="1"/>
+        <text x="253" y="150" text-anchor="middle" font-size="8" font-weight="700" fill="#047857">OBSERVABILITY</text>
+        <!-- Enterprise systems -->
+        <line x1="150" y1="157" x2="150" y2="170" stroke="#94A3B8" stroke-width="1.5"/>
+        <polygon points="145,168 155,168 150,173" fill="#94A3B8"/>
+        <rect x="2" y="173" width="64" height="20" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1"/>
+        <text x="34" y="187" text-anchor="middle" font-size="7.5" font-weight="600" fill="#334155">CRM / ERP</text>
+        <rect x="70" y="173" width="64" height="20" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1"/>
+        <text x="102" y="187" text-anchor="middle" font-size="7.5" font-weight="600" fill="#334155">HRIS / DB</text>
+        <rect x="138" y="173" width="64" height="20" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1"/>
+        <text x="170" y="187" text-anchor="middle" font-size="7.5" font-weight="600" fill="#334155">KNOWLEDGE</text>
+        <rect x="206" y="173" width="92" height="20" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1"/>
+        <text x="252" y="187" text-anchor="middle" font-size="7.5" font-weight="600" fill="#334155">TICKETING / DATA</text>
+        <!-- Security perimeter -->
+        <rect x="0" y="79" width="300" height="120" rx="5" fill="none" stroke="#DC2626" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+        <text x="250" y="90" font-size="7" fill="#DC2626" font-weight="700">SECURITY PERIMETER</text>
+        <text x="150" y="210" text-anchor="middle" font-size="8" fill="#64748B">mTLS between all services · Isolated namespaces per trust tier</text>
+      </svg>
+      <div class="rule-box">Architecture Rule: <span>Agents never hold direct connections to enterprise data.</span> All access flows through the governance control plane.</div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Design</div><ul><li>API gateway as single ingress — never expose agent runtimes directly to the internet</li><li>Service mesh (Istio) for inter-service mTLS enforcement across the agent cluster</li><li>Event bus for audit fabric — every agent action emits to a durable, immutable log</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Containerize agent workloads — one agent type per image, not per instance</li><li>GitOps for all policy and configuration — no manual config changes in production</li><li>OpenTelemetry distributed tracing from day one — not retrofitted later</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Kubernetes with separate namespaces per trust tier — not per application</li><li>Ingress controller with WAF and AI-specific prompt injection detection rules</li><li>Immutable infrastructure — agents are replaced, not patched in production</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>Architecture review board approval required for any new agent type before production</li><li>Data flow diagrams maintained and updated with every architecture change</li><li>Change management process for all AI infrastructure modifications</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>WAF + AI-specific prompt injection detection rules at the API gateway layer</li><li>Network policy: agents cannot initiate connections to enterprise systems directly</li><li>API gateway enforces authentication on every request — no anonymous calls</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>Gateway: Kong / Azure APIM · Runtime: Kubernetes + Istio</li><li>Events: Kafka / Pulsar for durable audit event streaming</li><li>Observability: OpenTelemetry → Grafana + Loki + Tempo</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Use managed cloud LLM APIs only — no self-hosted models</li><li>Route all LLM calls through one API key and log every call</li><li>Set a hard monthly spend limit at the API gateway level</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Deploy API gateway before your second agent type goes to production</li><li>Add distributed tracing before you need incident response</li><li>Isolate agent services from your core application infrastructure</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full service mesh with mTLS between all agent and control plane services</li><li>Event-driven audit fabric — every agent action to an immutable log</li><li>Multi-region with data residency enforcement at the gateway layer</li><li>AI-specific WAF rules updated on monthly security review cycle</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-01 Agent Identity</span><span class="rtag rt-o">AAI-04 Tool Use Guardrails</span><span class="rtag rt-o">LLM Top 10</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">istio/istio</span><span class="rtag rt-g">kubernetes/kubernetes</span><span class="rtag rt-g">open-telemetry/opentelemetry-collector</span><span class="rtag rt-g">Kong/kong</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">Kong / Azure APIM</span><span class="rtag rt-t">Istio</span><span class="rtag rt-t">Kafka</span><span class="rtag rt-t">Kubernetes</span><span class="rtag rt-t">Grafana</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">Architecture Law: Agents never touch enterprise data directly. The governance layer is the security boundary between agents and production systems — not a policy document.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 2 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 3 — AGENT TYPES ─────────── -->
+<section id="ch3" class="chapter t-red">
+  <div class="ch-hdr">
+    <div class="ch-n">03</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 3 · Security · Agent Classification</div>
+      <h2 class="ch-title">Agent Types &amp; Use Cases</h2>
+      <p class="ch-subtitle">Autonomy level defines security architecture — classify every agent by trust tier before it touches a tool call.</p>
+      <div class="ch-tags"><span class="ch-tag">Agent Taxonomy</span><span class="ch-tag">Trust Tiers</span><span class="ch-tag">HITL</span><span class="ch-tag">OWASP AAI-01</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag" style="padding:14px 12px">
+      <div class="col-hd">Five Agent Archetypes</div>
+      <div class="agent-types">
+        <div class="at-col">
+          <div class="at-hd" style="background:var(--blue)">Enterprise<br>Agents</div>
+          <div class="at-section"><div class="at-sl">Use Cases</div><div class="at-item">IT ops</div><div class="at-item">HR automation</div><div class="at-item">Finance ops</div></div>
+          <div class="at-section"><div class="at-sl" style="color:var(--red)">Key Controls</div><div class="at-item">Least privilege</div><div class="at-item">Audit logging</div><div class="at-item">Approval flows</div></div>
+        </div>
+        <div class="at-col">
+          <div class="at-hd" style="background:var(--teal)">Coding<br>Agents</div>
+          <div class="at-section"><div class="at-sl">Use Cases</div><div class="at-item">Code generation</div><div class="at-item">Refactoring</div><div class="at-item">Test automation</div></div>
+          <div class="at-section"><div class="at-sl" style="color:var(--red)">Key Controls</div><div class="at-item">Branch protection</div><div class="at-item">Secret scanning</div><div class="at-item">Human review</div></div>
+        </div>
+        <div class="at-col">
+          <div class="at-hd" style="background:var(--green)">Client<br>Agents</div>
+          <div class="at-section"><div class="at-sl">Use Cases</div><div class="at-item">Support</div><div class="at-item">Sales assist</div><div class="at-item">Onboarding</div></div>
+          <div class="at-section"><div class="at-sl" style="color:var(--red)">Key Controls</div><div class="at-item">Content guardrails</div><div class="at-item">PII protection</div><div class="at-item">Escalation path</div></div>
+        </div>
+        <div class="at-col">
+          <div class="at-hd" style="background:var(--purple)">Personal<br>Agents</div>
+          <div class="at-section"><div class="at-sl">Use Cases</div><div class="at-item">Research</div><div class="at-item">Planning</div><div class="at-item">Summaries</div></div>
+          <div class="at-section"><div class="at-sl" style="color:var(--red)">Key Controls</div><div class="at-item">Data isolation</div><div class="at-item">Access limits</div><div class="at-item">Local memory</div></div>
+        </div>
+        <div class="at-col">
+          <div class="at-hd" style="background:var(--orange)">Infra<br>Agents</div>
+          <div class="at-section"><div class="at-sl">Use Cases</div><div class="at-item">Cloud ops</div><div class="at-item">Monitoring</div><div class="at-item">Remediation</div></div>
+          <div class="at-section"><div class="at-sl" style="color:var(--red)">Key Controls</div><div class="at-item">Change control</div><div class="at-item">Least privilege</div><div class="at-item">Break-glass</div></div>
+        </div>
+      </div>
+      <div style="background:var(--blue-lt);border:1px solid var(--blue);border-radius:5px;padding:8px 10px;margin-top:10px;font-size:8.5px;font-weight:700;color:var(--blue-dk)">
+        Trust Rule: Classify each agent, define trust boundaries, and assign an Adoption Tier (AT0–AT8) before first deployment.
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Design</div><ul><li>Classify every agent on two axes: Autonomy Level × Action Type</li><li>Assign a trust tier to each agent class before deployment begins</li><li>Never deploy Autonomous agents without explicit HITL architecture</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Build an agent registry — every agent instance must be registered at boot</li><li>Declare capabilities explicitly in agent manifests before deployment</li><li>Implement action whitelists per agent class, not blanket permissions</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Deploy agents in isolated namespaces by trust tier — not by application</li><li>Autonomous agents: separate cluster with strict network policy</li><li>Resource quotas enforce blast radius limits per agent type</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>Approval process for any new agent type before production deployment</li><li>Quarterly inventory review of all registered agents and their permissions</li><li>Capability change requests require security review before merge</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Reactive agents: minimal permissions, input sanitization only</li><li>Proactive agents: HITL recommended for all write actions</li><li>Autonomous agents: HITL mandatory + kill switch + ephemeral identity</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>Zenity — agentic AI governance and agent inventory management</li><li>Falco — runtime security monitoring per agent type and namespace</li><li>OPA — capability and action policy enforcement per agent class</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Catalog every AI tool in use and classify as reactive/proactive/autonomous</li><li>Control autonomous agents strictly — they're not ready for unattended production</li><li>Log all agent actions with agent identity, not user identity</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Build an agent catalog with owner, purpose, permissions, and trust tier</li><li>Set resource quotas per agent type — limit blast radius from the start</li><li>Quarterly security review of all agent capabilities and permission scopes</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Deploy an agent identity registry — every instance tracked and audited</li><li>Separate runtime environments per trust tier at the infrastructure level</li><li>Automate capability auditing — not quarterly spreadsheets</li><li>Real-time behavioral monitoring per agent class with anomaly alerting</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-01 Agent Identity</span><span class="rtag rt-o">AAI-02 Least Privilege</span><span class="rtag rt-o">AAI-07 HITL Controls</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">owasp/www-project-agentic-ai</span><span class="rtag rt-g">microsoft/autogen</span><span class="rtag rt-g">falcosecurity/falco</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">Zenity</span><span class="rtag rt-t">Falco</span><span class="rtag rt-t">OPA</span><span class="rtag rt-t">HashiCorp Vault</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">Classification before deployment: every agent needs a trust tier, an action whitelist, and a scope boundary before it makes its first tool call. The type determines the architecture — not just the policy.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 3 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 4 — ADOPTION TIER MODEL ─────────── -->
+<section id="ch4" class="chapter t-amber">
+  <div class="ch-hdr">
+    <div class="ch-n">04</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 4 · Governance · Maturity Model</div>
+      <h2 class="ch-title">Adoption Tier Model (AT0 – AT8)</h2>
+      <p class="ch-subtitle">You cannot skip tiers — AT2 governance posture with AT5 agent autonomy is not a shortcut, it is an unmanaged liability.</p>
+      <div class="ch-tags"><span class="ch-tag">Maturity Model</span><span class="ch-tag">Governance Tiers</span><span class="ch-tag">OWASP AAI-10</span><span class="ch-tag">Shadow AI</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag" style="padding:14px 12px">
+      <div class="col-hd">AT0 → AT8 Progression</div>
+      <div class="tier-row" style="margin-bottom:6px">
+        <div class="tier-col">
+          <div class="tier-hd" style="background:var(--g200)"><div class="tier-num" style="color:var(--g600)">AT0</div><div class="tier-name" style="color:var(--g700)">Shadow AI</div></div>
+          <div class="tier-body"><div class="tier-row-label">Governance</div><div class="tier-val">None</div><div class="tier-row-label">Controls</div><div class="tier-val">Discovery</div><div class="tier-row-label">Risk</div><div class="tier-val" style="color:var(--red);font-weight:700">Unknown</div></div>
+        </div>
+        <div class="tier-col">
+          <div class="tier-hd" style="background:var(--teal-lt)"><div class="tier-num" style="color:var(--teal)">AT1-2</div><div class="tier-name" style="color:var(--teal)">Exploring</div></div>
+          <div class="tier-body"><div class="tier-row-label">Governance</div><div class="tier-val">Basic guidelines</div><div class="tier-row-label">Controls</div><div class="tier-val">Inventory HITL</div><div class="tier-row-label">Risk</div><div class="tier-val" style="color:var(--red);font-weight:700">High</div></div>
+        </div>
+        <div class="tier-col">
+          <div class="tier-hd" style="background:var(--blue-lt)"><div class="tier-num" style="color:var(--blue)">AT3-4</div><div class="tier-name" style="color:var(--blue)">Managed</div></div>
+          <div class="tier-body"><div class="tier-row-label">Governance</div><div class="tier-val">Policy enforced</div><div class="tier-row-label">Controls</div><div class="tier-val">Guardrails Access</div><div class="tier-row-label">Risk</div><div class="tier-val" style="color:var(--amber);font-weight:700">Medium</div></div>
+        </div>
+        <div class="tier-col">
+          <div class="tier-hd" style="background:var(--purple-lt)"><div class="tier-num" style="color:var(--purple)">AT5-6</div><div class="tier-name" style="color:var(--purple)">Advanced</div></div>
+          <div class="tier-body"><div class="tier-row-label">Governance</div><div class="tier-val">Continuous oversight</div><div class="tier-row-label">Controls</div><div class="tier-val">Runtime Drift Detection</div><div class="tier-row-label">Risk</div><div class="tier-val" style="color:var(--green);font-weight:700">Low</div></div>
+        </div>
+        <div class="tier-col">
+          <div class="tier-hd" style="background:var(--green-lt)"><div class="tier-num" style="color:var(--green)">AT7-8</div><div class="tier-name" style="color:var(--green)">Federated</div></div>
+          <div class="tier-body"><div class="tier-row-label">Governance</div><div class="tier-val">Adaptive governance</div><div class="tier-row-label">Controls</div><div class="tier-val">Cross-org Trust</div><div class="tier-row-label">Risk</div><div class="tier-val" style="color:var(--green);font-weight:700">Managed</div></div>
+        </div>
+      </div>
+      <div class="rule-box">The Rule: <span>Governance maturity must be ≥ deployment tier.</span> No exceptions. No shortcuts.</div>
+      <div class="key-stat" style="margin-top:8px">
+        <div class="ks-l">Shadow AI (AT0) Reality</div>
+        <div class="ks-v">AT0 in a regulated industry is not a culture problem — it is a <em>compliance risk</em> with a quantifiable breach cost attached.</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Design</div><ul><li>Phase-gate architecture: governance controls in place before the next phase opens</li><li>No phase skipping — the pressure to skip governance phases is where AI risk is created</li><li>Design for rollback at every tier — stepping back is a safety control</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>AT1-2: Inventory tooling, no new AI deployments — discovery only</li><li>AT3-4: Approved catalog, policy-as-code, governance council operational</li><li>AT5-8: Runtime monitoring, kill switch, multi-agent controls in place</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Phase criteria checklists — automated compliance checks at each gate</li><li>Canary rollouts for new agent deployments: 5% → 25% → 100%</li><li>Rollback playbooks per phase tested before going live</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>AI Governance Council approval required at each phase gate — not optional</li><li>Success metrics defined before entering each phase, not after</li><li>Executive dashboard showing AI OS maturity stage per business unit</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Security controls scale with tier — no AT3+ without identity controls</li><li>AT4 requires: NHI platform, OPA governance, observability, HITL configured</li><li>AT5+ requires: full supply chain security, AI SOC capability, kill switch tested</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Tools</div><ul><li>Credo AI — AI governance maturity tracking and compliance reporting</li><li>Zenity — shadow AI discovery for AT0 inventory phase</li><li>OWASP Agentic AI 2026 Adoption Maturity framework — the assessment baseline</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Aim for AT1-2 in 30 days, AT3 Pilot in 60 days</li><li>You don't need to rush to AT5+ — building AT1-3 well creates competitive advantage</li><li>Never deploy autonomous agents before you reach AT3 governance posture</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Full 5-phase model — allocate 60 days minimum per tier transition</li><li>Do not enter AT5 without passing AT4 governance gates with council approval</li><li>Governance Council reviews at each gate — not rubber stamps</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Parallel tier tracks per business unit with centralized governance</li><li>Central AI OS platform team manages AT4-5 infrastructure</li><li>Executive dashboard tracks maturity per unit — board-level visibility</li><li>Annual external maturity assessment against OWASP AAI-10</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-10 Adoption Maturity</span><span class="rtag rt-o">OWASP Agentic AI 5-Level Model</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">owasp/www-project-agentic-ai</span><span class="rtag rt-g">credo-ai/lens</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">Credo AI</span><span class="rtag rt-t">Zenity</span><span class="rtag rt-t">LaunchDarkly</span><span class="rtag rt-t">ServiceNow AI Gov</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">Shadow AI (AT0) in a regulated industry is not a culture problem — it is a compliance risk with a quantifiable dollar value. Every tier increase requires a governance audit before agents are promoted to the next autonomy level.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 4 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 5 — AGENT IDENTITY ─────────── -->
+<section id="ch5" class="chapter t-purple">
+  <div class="ch-hdr">
+    <div class="ch-n">05</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 5 · Identity · Zero Trust</div>
+      <h2 class="ch-title">Agent Identity Architecture</h2>
+      <p class="ch-subtitle">109 machine identities per human (Palo Alto Networks, 2026) — every one needs a credential, a TTL, and a revocation path.</p>
+      <div class="ch-tags"><span class="ch-tag">NHI</span><span class="ch-tag">SPIFFE/SPIRE</span><span class="ch-tag">Zero Trust</span><span class="ch-tag">OWASP AAI-01</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">Identity Control Flow</div>
+      <div class="id-flow">
+        <div class="id-node" style="background:var(--blue-lt);border-color:var(--blue);color:var(--blue-dk)"><strong>AGENT</strong><br><span style="font-size:8px;font-weight:400">Non-Human Identity (NHI)</span></div>
+        <div class="id-arrow">↓</div>
+        <div class="id-node" style="background:var(--purple-lt);border-color:var(--purple);color:var(--purple-dk)"><strong>IDENTITY BROKER</strong><br><span style="font-size:8px;font-weight:400">SPIFFE/SPIRE · Attestation</span></div>
+        <div class="id-arrow">↓</div>
+        <div class="id-node" style="background:var(--green-lt);border-color:var(--green);color:var(--green-dk)"><strong>POLICY ENGINE (OPA)</strong><br><span style="font-size:8px;font-weight:400">Scope check · Least privilege</span></div>
+        <div class="id-arrow">↓</div>
+        <div class="id-node" style="background:var(--amber-lt);border-color:var(--amber);color:var(--amber-dk)"><strong>VAULT (HashiCorp)</strong><br><span style="font-size:8px;font-weight:400">Dynamic secret issuance</span></div>
+        <div class="id-arrow">↓</div>
+        <div class="id-node" style="background:var(--red-lt);border-color:var(--red);color:var(--red-dk)"><strong>EPHEMERAL TOKEN</strong><br><span style="font-size:8px;font-weight:400">TTL &lt; 15 min · Scoped to task</span></div>
+      </div>
+      <div class="key-stat" style="margin-top:8px">
+        <div class="ks-l">Architecture Requirements (Non-Negotiable)</div>
+        <div class="ks-v">Token TTL: <em>&lt; 15 min</em> · Kill switch: <em>&lt; 60 sec</em> · Zero standing privilege · No shared credentials · Agent ≠ User</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Design</div><ul><li>Non-human identity (NHI) is a first-class architecture concern — not an afterthought</li><li>Agents must never share a human user's identity or credentials — ever</li><li>Design for short-lived credential issuance: TTL &lt; 15 minutes for all runtime tokens</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>SPIFFE/SPIRE for workload identity attestation — cryptographic per-workload identity</li><li>OAuth 2.1 with scoped tokens per agent per tool session — not per agent type</li><li>HashiCorp Vault dynamic secret generation — no static secrets in code or config</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Vault deployed as hardened HA cluster — not a single node</li><li>Kubernetes service accounts as agent identity primitives — one per agent type</li><li>AWS IAM Roles Anywhere / Azure Workload Identity for cloud-native deployments</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Governance</div><ul><li>NHI inventory in CMDB — every agent has a tracked identity record with owner</li><li>Credential rotation policy: automated, &lt; 15 min TTL for runtime tokens</li><li>Quarterly access review of all agent permission scopes with documented evidence</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Zero standing privilege — no long-lived credentials for any agent, ever</li><li>Agent inherits only a restricted subset of its user's permissions — never full scope</li><li>Kill switch: Vault lease revocation fires in &lt;60 seconds — monthly drill in staging</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>HashiCorp Vault — dynamic secrets and credential brokering</li><li>SPIFFE / SPIRE — workload identity attestation per pod/container</li><li>Azure Workload Identity / AWS IAM Roles Anywhere · Okta Workforce</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Never hardcode API keys in code — use environment variables at minimum</li><li>Rotate all API keys monthly — set a calendar reminder now</li><li>Never share your personal credentials with any agent under any circumstance</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Deploy Vault for all agent secrets — no more environment variable management</li><li>Implement service accounts per agent class — one identity per agent type</li><li>Enforce least privilege access scopes — audit agent permissions quarterly</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full NHI platform — zero standing privilege across all agent identities</li><li>Ephemeral credentials &lt; 15 min TTL enforced at infrastructure level</li><li>SPIFFE workload attestation — cryptographic identity per agent pod</li><li>Sub-60-second kill switch — tested monthly, not annually</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-01 Agent Identity / NHI</span><span class="rtag rt-o">AAI-02 Least Privilege</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">spiffe/spire</span><span class="rtag rt-g">hashicorp/vault</span><span class="rtag rt-g">open-policy-agent/opa</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">HashiCorp Vault</span><span class="rtag rt-t">SPIFFE/SPIRE</span><span class="rtag rt-t">Okta</span><span class="rtag rt-t">Azure Workload Identity</span><span class="rtag rt-t">AWS IAM Roles Anywhere</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">109:1 machine-to-human identity ratio (Palo Alto Networks, 2026). Token TTL &lt; 15 min. Kill switch in &lt; 60 sec. Zero standing privilege. These are architecture requirements — not policy aspirations.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 5 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 6 — GOVERNANCE ─────────── -->
+<section id="ch6" class="chapter t-purple">
+  <div class="ch-hdr">
+    <div class="ch-n">06</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 6 · Governance · Policy-as-Code</div>
+      <h2 class="ch-title">Governance Architecture</h2>
+      <p class="ch-subtitle">Policy-as-code is not DevOps jargon — it is the only mechanism that enforces governance at agent execution speed.</p>
+      <div class="ch-tags"><span class="ch-tag">OPA</span><span class="ch-tag">HITL</span><span class="ch-tag">Policy-as-Code</span><span class="ch-tag">AI Governance Council</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">Governance Control Flow</div>
+      <div class="gov-flow">
+        <div class="gf-node" style="background:var(--blue-lt);border:2px solid var(--blue);color:var(--blue-dk)"><strong>HUMAN</strong><div class="gf-desc">Oversight &amp; approval · AI Governance Council</div></div>
+        <div class="gf-arrow">↓</div>
+        <div class="gf-node" style="background:var(--purple-lt);border:2px solid var(--purple);color:var(--purple-dk)"><strong>POLICY ENGINE (OPA)</strong><div class="gf-desc">Rego policies in Git · Evaluated at request time</div></div>
+        <div class="gf-arrow">↓</div>
+        <div class="gf-node" style="background:var(--teal-lt);border:2px solid var(--teal);color:var(--teal)"><strong>AGENT</strong><div class="gf-desc">Governed execution · Scoped permissions</div></div>
+        <div class="gf-arrow">↓</div>
+        <div class="gf-node" style="background:var(--green-lt);border:2px solid var(--green);color:var(--green-dk)"><strong>AUDITABLE ACTION</strong><div class="gf-desc">Immutable log · Agent ID separated from User ID</div></div>
+      </div>
+      <div class="key-stat" style="margin-top:10px">
+        <div class="ks-l">AI Governance Council Members</div>
+        <div class="ks-v">CTO · CISO · General Counsel · Business Sponsor — <em>quarterly reviews, board-level reporting</em></div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Design</div><ul><li>Policy-as-code from day one — no governance without a code artifact</li><li>Federated enforcement: one central policy store, distributed enforcement sidecars</li><li>Human-in-the-loop is an architecture component, not an optional UI feature</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>OPA (Open Policy Agent) as the policy decision point at every agent control point</li><li>Rego policies stored in Git — version controlled, peer reviewed, unit tested</li><li>Audit log schema: agent_id, user_id, action, timestamp, outcome, policy_decision</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>OPA as sidecar alongside every agent workload — not centralized only</li><li>Policy bundle server for centralized distribution with hot-reload capability</li><li>HITL queue: async approval workflow for high-impact agent actions</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Governance</div><ul><li>AI Governance Council: CTO, CISO, General Counsel, Business Unit Lead</li><li>Monthly policy review cycle — quarterly risk report to board with quantified impact</li><li>AI risk register with owner, severity, and remediation status per item</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Immutable audit logs — write-once, tamper-evident storage enforced at infra level</li><li>Policy violation triggers immediate alert — not just a log entry</li><li>HITL mandatory for: data deletion, financial transactions, infra changes, external comms</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>OPA (Open Policy Agent) + Styra DAS — policy engine and management plane</li><li>Credo AI — AI governance platform and compliance tracking dashboard</li><li>Zenity — agentic AI governance and shadow AI detection at enterprise scale</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Write an AI use policy — one page is enough to start</li><li>Assign an AI owner — one named person who approves new AI tools</li><li>Log all AI decisions, even in a spreadsheet for now</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Implement OPA for policy enforcement on agent actions</li><li>Stand up AI Governance Council — even if it's three people</li><li>Define escalation paths for AI incidents before you need them</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full policy-as-code control plane — automated enforcement at every layer</li><li>Governance SLA tracking — policy violation response time measured and reported</li><li>Real-time policy violation alerting — not discovered in quarterly audits</li><li>Board-level AI risk reporting with quantified business impact</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-06 Audit Logging</span><span class="rtag rt-o">AAI-07 HITL Controls</span><span class="rtag rt-o">AAI-10 Governance Framework</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">open-policy-agent/opa</span><span class="rtag rt-g">open-policy-agent/gatekeeper</span><span class="rtag rt-g">credo-ai/lens</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">OPA</span><span class="rtag rt-t">Styra DAS</span><span class="rtag rt-t">Credo AI</span><span class="rtag rt-t">Zenity</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">OPA evaluates policy at request time, not configuration time. This is what makes governance enforceable at agent execution speed — thousands of decisions per minute, zero manual reviews required.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 6 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 7 — RUNTIME GOVERNANCE ─────────── -->
+<section id="ch7" class="chapter t-amber">
+  <div class="ch-hdr">
+    <div class="ch-n">07</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 7 · Observability · Runtime Controls</div>
+      <h2 class="ch-title">Runtime Governance &amp; Controls</h2>
+      <p class="ch-subtitle">Logging API calls is not observability — semantic distributed traces across the full agent chain is observability.</p>
+      <div class="ch-tags"><span class="ch-tag">OpenTelemetry</span><span class="ch-tag">Kill Switch</span><span class="ch-tag">MTTD &lt; 60s</span><span class="ch-tag">Drift Detection</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">DARL Operational Cycle</div>
+      <div class="phases">
+        <div class="phase-row" style="background:var(--blue)"><span>Deploy</span><span class="ph-sub">Rollout · Canary · Baseline</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--teal)"><span>Observe</span><span class="ph-sub">OTel Traces · Logs · Metrics</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--orange)"><span>Detect</span><span class="ph-sub">Anomalies · Drift · Injection</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--red)"><span>Respond</span><span class="ph-sub">Kill Switch · Revoke · Contain</span></div>
+      </div>
+      <div class="key-stat" style="margin-top:10px">
+        <div class="ks-l">Detection SLAs (Architecture Requirements)</div>
+        <div class="ks-v"><em>MTTD</em> &lt; 60 sec · <em>MTTC</em> &lt; 5 min · <em>MTTN</em> &lt; 15 min · Post-incident review within 24 hours</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Design</div><ul><li>Three-pillar observability: logs + traces + metrics — not one of the three</li><li>Semantic tracing: trace the full agent chain, not just individual LLM API calls</li><li>Kill switch is an architecture requirement — not a nice-to-have operational feature</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>OpenTelemetry SDK for all agent spans — vendor-neutral instrumentation from day one</li><li>Required span attributes: agent_id, session_id, tool_invocations, cost_usd, policy_decision</li><li>Custom AI metrics: tokens per task, cost per outcome, error rate per agent type</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>OTel Collector gateway: agents → Collector → multiple backends (Grafana/Datadog/etc)</li><li>Sampling strategy: 100% trace for audit events, sampled for performance traces</li><li>Log retention: 90 days hot, 1 year cold — adjusted for your compliance requirement</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>Observability SLAs documented and measured — MTTD &lt; 60s is a binding target</li><li>Access controls on audit data — not everyone should query raw agent logs</li><li>Monthly review of cost, error rate, and anomaly trends with governance council</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>PII detection in agent outputs before logging — redact, never store raw PII</li><li>Behavioral baseline per agent type — alert on deviations &gt; 2σ from baseline</li><li>Kill switch: HashiCorp Vault lease revocation fires in &lt;60 sec on policy violation</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Tools</div><ul><li>OpenTelemetry — instrumentation standard (use this, not vendor-specific SDKs)</li><li>Grafana + Loki — metrics and logs · Lakera Guard — real-time LLM guardrails</li><li>LangSmith / Arize Phoenix / Helicone — agent-specific observability platforms</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Log every LLM call with input/output hash, cost, and timestamp from day one</li><li>Set a monthly cost budget alert — the first anomaly signal you'll get</li><li>Review logs weekly — anomalies appear early if you're looking</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Deploy OpenTelemetry collectors before expanding agent scope</li><li>Build AI-specific dashboards: cost, error rate, agent utilization</li><li>Implement cost and behavioral anomaly alerts — not just error rate alerts</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full observability fabric with distributed tracing across agent chains</li><li>Real-time behavioral anomaly detection with &lt; 60 second MTTD target</li><li>Automated kill switch on policy violations — not human escalation chains</li><li>Quarterly observability review — coverage gaps treated as security findings</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-04 Tool Use Guardrails</span><span class="rtag rt-o">AAI-05 Output Inspection</span><span class="rtag rt-o">AAI-06 Audit Logging</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">open-telemetry/opentelemetry-collector</span><span class="rtag rt-g">grafana/grafana</span><span class="rtag rt-g">guardrails-ai/guardrails</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">OpenTelemetry</span><span class="rtag rt-t">Grafana</span><span class="rtag rt-t">Loki</span><span class="rtag rt-t">Lakera</span><span class="rtag rt-t">LangSmith</span><span class="rtag rt-t">Datadog AI</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">OpenTelemetry spans must include agent_id, session_id, tool_invocations, cost_usd, and policy_decision on every trace. API call logs alone cannot reconstruct what an agent actually decided or why — and you cannot respond to what you cannot reconstruct.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 7 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 8 — MULTI-AGENT SECURITY ─────────── -->
+<section id="ch8" class="chapter t-red">
+  <div class="ch-hdr">
+    <div class="ch-n">08</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 8 · Security · Multi-Agent Trust</div>
+      <h2 class="ch-title">Multi-Agent Security</h2>
+      <p class="ch-subtitle">Trust is not transitive — Agent A trusts B trusts C gives C Agent A's effective permission scope at runtime.</p>
+      <div class="ch-tags"><span class="ch-tag">Trust Transitivity</span><span class="ch-tag">mTLS</span><span class="ch-tag">OWASP AAI-08</span><span class="ch-tag">Delegation Depth</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">Multi-Agent Trust Architecture</div>
+      <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;" font-family="Manrope,sans-serif">
+        <!-- Orchestrator -->
+        <rect x="105" y="8" width="90" height="44" rx="7" fill="#0B1220" stroke="#1B4FE3" stroke-width="2"/>
+        <text x="150" y="27" text-anchor="middle" font-size="9" font-weight="800" fill="white">Orchestrator</text>
+        <text x="150" y="42" text-anchor="middle" font-size="7.5" fill="#94A3B8">Trust Root</text>
+        <!-- Agent A (trusted) -->
+        <rect x="110" y="88" width="80" height="42" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+        <text x="150" y="106" text-anchor="middle" font-size="8.5" font-weight="700" fill="#047857">Agent A</text>
+        <text x="150" y="120" text-anchor="middle" font-size="7.5" fill="#059669">Trusted · mTLS</text>
+        <!-- Agent B (semi) -->
+        <rect x="8" y="168" width="80" height="42" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+        <text x="48" y="186" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">Agent B</text>
+        <text x="48" y="200" text-anchor="middle" font-size="7.5" fill="#D97706">Semi-trusted</text>
+        <!-- Agent C (isolated) -->
+        <rect x="212" y="168" width="80" height="42" rx="6" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+        <text x="252" y="186" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991B1B">Agent C</text>
+        <text x="252" y="200" text-anchor="middle" font-size="7.5" fill="#DC2626">Isolated</text>
+        <!-- Lines: orchestrator to A -->
+        <line x1="150" y1="52" x2="150" y2="88" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="158" y="76" font-size="7.5" fill="#059669" font-weight="700">mTLS</text>
+        <!-- A to B -->
+        <line x1="120" y1="130" x2="68" y2="168" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="70" y="152" font-size="7.5" fill="#D97706" font-weight="700">Limited</text>
+        <!-- A to C -->
+        <line x1="180" y1="130" x2="232" y2="168" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="218" y="152" font-size="7.5" fill="#DC2626" font-weight="700">Isolated</text>
+        <!-- Warning box -->
+        <rect x="4" y="222" width="292" height="16" rx="3" fill="#0B1220"/>
+        <text x="150" y="233" text-anchor="middle" font-size="8" font-weight="700" fill="#1B4FE3">Never trust an agent because another agent trusts it.</text>
+      </svg>
+      <div class="key-stat" style="margin-top:8px">
+        <div class="ks-l">OWASP AAI-08 — Critical Architecture Rule</div>
+        <div class="ks-v">Maximum delegation depth: <em>3 hops</em>. Cryptographic identity validation at every hop. Human approval required beyond 3.</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Design</div><ul><li>Define trust tiers between agents before writing orchestration code — not after</li><li>Delegation chains must be explicit, bounded, and logged — never implicit</li><li>Scope inheritance: a child agent never inherits more than the parent's scoped permissions</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Agent-to-agent authentication: cryptographic tokens, not session cookies or API keys</li><li>Delegation depth limit: maximum 3 hops before human approval is required by policy</li><li>Capability tokens: each agent-to-agent call specifies exact capabilities granted for that call</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Network isolation per trust tier — inter-agent traffic does not share network with user traffic</li><li>Inter-agent mTLS via service mesh — not application-level TLS only</li><li>Maximum hop count enforced at orchestration gateway — not just in application code</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>Orchestration topology governance: new agent-to-agent relationships require approval</li><li>Delegation approval workflows for cross-boundary orchestration patterns</li><li>Inter-agent audit trails: every hop in an agent chain logged with its own OTel span</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Prompt injection across agent boundaries: treat all inter-agent messages as untrusted input</li><li>Confused deputy prevention: agents cannot escalate permissions by invoking higher-privilege agents</li><li>Agent impersonation detection: validate identity on every call, not just connection establishment</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>LangGraph — stateful multi-agent orchestration with explicit state management</li><li>SPIFFE/SPIRE — workload identity for agent-to-agent cryptographic authentication</li><li>Falco — runtime detection of unauthorized agent-to-agent communication patterns</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Never allow agents to spawn other agents without explicit human approval step</li><li>Log all agent chains — you need to know what invoked what and when</li><li>Keep orchestration simple until you deeply understand the trust implications</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Implement trust tiers for agent communication before deploying multi-agent systems</li><li>Enforce delegation depth limits in code — not just in policy documents</li><li>Review orchestration topologies in quarterly security review with evidence</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full multi-agent trust control plane with cryptographic attestation between agents</li><li>Delegation chain audit logs with OTel span context preserved at every hop</li><li>Real-time orchestration anomaly detection — behavioral deviation alerts in &lt;60 sec</li><li>Network isolation at the orchestration layer — not just application-level controls</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-08 Multi-Agent Trust</span><span class="rtag rt-o">AAI-03 Prompt Injection</span><span class="rtag rt-o">AAI-02 Least Privilege</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">langchain-ai/langgraph</span><span class="rtag rt-g">spiffe/spire</span><span class="rtag rt-g">open-policy-agent/opa</span><span class="rtag rt-g">falcosecurity/falco</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">LangGraph</span><span class="rtag rt-t">SPIFFE/SPIRE</span><span class="rtag rt-t">OPA</span><span class="rtag rt-t">Falco</span><span class="rtag rt-t">Istio mTLS</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">OWASP AAI-08: Multi-agent trust is not transitive. Validate agent identity cryptographically at every hop. Delegation depth limit = 3 maximum before human approval is required by policy.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 8 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 9 — PROTOCOL SECURITY ─────────── -->
+<section id="ch9" class="chapter t-red">
+  <div class="ch-hdr">
+    <div class="ch-n">09</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 9 · Security · Protocol Layer</div>
+      <h2 class="ch-title">Protocol Security — MCP + A2A</h2>
+      <p class="ch-subtitle">MCP without OAuth 2.1 is an unauthenticated tool call — OWASP rates this Critical, most enterprise deployments have it today.</p>
+      <div class="ch-tags"><span class="ch-tag">MCP</span><span class="ch-tag">OAuth 2.1</span><span class="ch-tag">Schema Pinning</span><span class="ch-tag">Rug-Pull Defense</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">Protocol Security Flow</div>
+      <div class="proto-flow">
+        <div class="proto-node" style="background:var(--blue-lt);border-color:var(--blue);color:var(--blue-dk)"><strong>AGENT</strong><br><span style="font-size:8px">Goal-driven entity</span></div>
+        <div class="proto-arrow">→</div>
+        <div class="proto-node" style="background:var(--navy);border-color:var(--blue);color:white"><strong>PROTOCOL</strong><br><span style="font-size:8px;color:var(--g400)">Trust Boundary</span></div>
+        <div class="proto-arrow">→</div>
+        <div class="proto-node" style="background:var(--green-lt);border-color:var(--green);color:var(--green-dk)"><strong>TOOL / SERVICE</strong><br><span style="font-size:8px">Capability provider</span></div>
+      </div>
+      <table class="proto-table" style="margin-top:2px">
+        <thead><tr><th>Protocol</th><th>Purpose</th><th>Auth Required</th></tr></thead>
+        <tbody>
+          <tr><td><span class="proto-badge" style="background:var(--blue)">MCP</span></td><td style="font-size:8.5px">Model Context Protocol · Tool access</td><td style="font-size:8px;color:var(--red);font-weight:700">OAuth 2.1 CRITICAL</td></tr>
+          <tr><td><span class="proto-badge" style="background:var(--teal)">A2A</span></td><td style="font-size:8.5px">Agent-to-Agent · Delegation</td><td style="font-size:8px;color:var(--red);font-weight:700">mTLS REQUIRED</td></tr>
+          <tr><td><span class="proto-badge" style="background:var(--purple)">ACP</span></td><td style="font-size:8.5px">Agent Communication Protocol</td><td style="font-size:8px;color:var(--amber);font-weight:700">Token Required</td></tr>
+          <tr><td><span class="proto-badge" style="background:var(--amber)">ANS</span></td><td style="font-size:8.5px">Agent Naming Service · Discovery</td><td style="font-size:8px;color:var(--amber);font-weight:700">Signed IDs</td></tr>
+        </tbody>
+      </table>
+      <div class="key-stat" style="margin-top:8px">
+        <div class="ks-l">Rug-Pull Attack Defense</div>
+        <div class="ks-v">Hash-pin tool schemas at authorization time. Schema changes after auth = <em>Critical vulnerability</em>. Verify hash before every invocation.</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Design</div><ul><li>OAuth 2.1 for all MCP connections — this is mandatory, not optional (RFC 6749 + RFC 9700)</li><li>mTLS for all A2A agent-to-agent communication — TLS 1.3 minimum</li><li>Tool schema validation as a security boundary — not just a developer contract</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>MCP server: validate every tool schema before registration — reject malformed schemas</li><li>A2A: mutual authentication + scoped delegation tokens per invocation — not per session</li><li>Pin tool schemas at deployment: hash and store — alert on any schema change at runtime</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>MCP servers in isolated network zones — not co-located with agent runtimes</li><li>Certificate rotation policy for mTLS certificates: 30–90 days maximum</li><li>Rate limiting on all MCP tool endpoints — prevent enumeration and abuse</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>Maintain an approved MCP server registry — only registered servers may be invoked</li><li>A2A delegation policy: explicit approval for new delegation relationships</li><li>Protocol version pinning — control upgrade timing, don't auto-upgrade</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Rug-pull defense: hash-pin tool schemas at authorization time — verify at invocation</li><li>No wildcard scopes in MCP OAuth tokens — explicit per-tool grants only</li><li>A2A: limit delegation depth — prevent unbounded agent chains (max 3 hops)</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>modelcontextprotocol/python-sdk — official MCP SDK implementation</li><li>google/A2A — A2A reference implementation and specification</li><li>Istio — mTLS for service mesh including all A2A communication</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Use only officially published, pinned MCP servers with verified GitHub source</li><li>Never run an unverified third-party MCP server with access to company data</li><li>Verify the GitHub source before adding any MCP server to your stack</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Maintain an approved MCP server registry — request required before use</li><li>Require OAuth 2.1 for all connections — no exceptions for convenience</li><li>Log all tool invocations with caller identity and schema version for audit</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full MCP security policy enforced at API gateway — not just at server level</li><li>mTLS for all A2A traffic — enforced via service mesh, not just application code</li><li>Automated schema validation and CVE scanning for all registered MCP servers</li><li>Protocol change alerting — schema updates treated as security events</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">MCP-01 Authentication</span><span class="rtag rt-o">MCP-02 Schema Validation</span><span class="rtag rt-o">MCP-03 Rug-Pull Defense</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">modelcontextprotocol/python-sdk</span><span class="rtag rt-g">google/A2A</span><span class="rtag rt-g">istio/istio</span></div></div>
+    <div class="rg"><div class="rg-l">Specs</div><div class="rtags"><span class="rtag rt-t">RFC 6749 OAuth 2.1</span><span class="rtag rt-t">RFC 9700</span><span class="rtag rt-t">mcp.io</span><span class="rtag rt-t">TLS 1.3</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">OWASP MCP-01 (Critical): All MCP connections require OAuth 2.1. OWASP MCP-03: Hash-pin tool schemas at authorization time — schema changes after auth = rug-pull attack vector. Most production deployments have neither control in place today.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 9 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 10 — SUPPLY CHAIN ─────────── -->
+<section id="ch10" class="chapter t-green">
+  <div class="ch-hdr">
+    <div class="ch-n">10</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 10 · Security · Supply Chain</div>
+      <h2 class="ch-title">Supply Chain Security</h2>
+      <p class="ch-subtitle">A model without signed provenance is an untrusted binary — EU AI Act traceability requirements make this a compliance gap.</p>
+      <div class="ch-tags"><span class="ch-tag">AI SBOM</span><span class="ch-tag">Model Provenance</span><span class="ch-tag">CycloneDX</span><span class="ch-tag">EU AI Act Art. 13</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">Supply Chain Pipeline</div>
+      <div class="pipeline" style="flex-direction:column;align-items:stretch;gap:4px">
+        <div class="pipe-stage" style="background:var(--blue-lt);border-color:var(--blue);color:var(--blue-dk);text-align:left;padding:8px 12px"><strong>Base Model Selection</strong><br><span style="font-size:8px;font-weight:400">License · Provider security posture · Provenance</span></div>
+        <div class="pipe-arrow" style="text-align:center">↓</div>
+        <div class="pipe-stage" style="background:var(--teal-lt);border-color:var(--teal);color:var(--teal);text-align:left;padding:8px 12px"><strong>Provenance Check</strong><br><span style="font-size:8px;font-weight:400">Hash verification · Training data lineage · Model card</span></div>
+        <div class="pipe-arrow" style="text-align:center">↓</div>
+        <div class="pipe-stage" style="background:var(--purple-lt);border-color:var(--purple);color:var(--purple-dk);text-align:left;padding:8px 12px"><strong>AI SBOM Generation</strong><br><span style="font-size:8px;font-weight:400">Syft · CycloneDX or SPDX format · Stored in registry</span></div>
+        <div class="pipe-arrow" style="text-align:center">↓</div>
+        <div class="pipe-stage" style="background:var(--amber-lt);border-color:var(--amber);color:var(--amber-dk);text-align:left;padding:8px 12px"><strong>Vulnerability Scan</strong><br><span style="font-size:8px;font-weight:400">Grype · Trivy · HiddenLayer model integrity</span></div>
+        <div class="pipe-arrow" style="text-align:center">↓</div>
+        <div class="pipe-stage" style="background:var(--green-lt);border-color:var(--green);color:var(--green-dk);text-align:left;padding:8px 12px"><strong>Stage Gate → Production</strong><br><span style="font-size:8px;font-weight:400">Only signed, scanned artifacts pass · Policy-enforced</span></div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Design</div><ul><li>AI SBOM as a first-class artifact — generate it, store it, monitor it for changes</li><li>Model provenance chain: know the source, license, and training data lineage of every model</li><li>Every model enters production through a pipeline with automated security gates</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Generate AI SBOM with Syft at model packaging time — not at deploy time</li><li>Vulnerability scan model dependencies with Grype before any deployment pipeline</li><li>Model card validation: security and privacy fields required — reject incomplete cards</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Deployment</div><ul><li>Signed model artifacts: cryptographic attestation on every model in production</li><li>Staged pipeline: Dev → Scan → Stage Gate → Staging → Prod — no skipping</li><li>Policy-enforced gates: pipeline blocks deployments failing provenance checks</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>AI asset inventory: every model has a tracked SBOM entry — EU AI Act Art. 13 basis</li><li>Third-party model approval process: security review required before any import</li><li>License compliance check: models have license terms that may restrict commercial use</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Model tampering detection: hash models at deploy, verify signature at runtime</li><li>Training data poisoning: red-team fine-tuned models before production deployment</li><li>Adversarial robustness testing: every model quarterly, not just at initial deploy</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>Syft — SBOM generation · Grype — vulnerability scanning · Trivy — container + artifact</li><li>HiddenLayer / Protect AI — model integrity and tampering detection</li><li>Snyk — dependency scanning for AI-adjacent packages and SDKs</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Know every model you're using by name, version, and provider</li><li>Pin model versions in configuration — never use generic "latest"</li><li>Review your AI provider's security posture annually at minimum</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Generate AI SBOM for all deployed models — monthly scan at minimum</li><li>Vet all third-party or fine-tuned models before use — not after deployment</li><li>Track all models in your CMDB with owner, version, and license fields</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full AI supply chain pipeline with automated gates — no manual approval bypass</li><li>SBOM generation and scanning on every model deployment — not periodic</li><li>Third-party model red-team testing before any production deployment</li><li>Real-time supply chain anomaly monitoring — hash changes trigger immediate alert</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-09 Supply Chain Security</span><span class="rtag rt-o">LLM03 Training Data Poisoning</span><span class="rtag rt-o">LLM04 Model DoS</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">anchore/syft</span><span class="rtag rt-g">anchore/grype</span><span class="rtag rt-g">aquasecurity/trivy</span><span class="rtag rt-g">protectai/rebuff</span></div></div>
+    <div class="rg"><div class="rg-l">Standards</div><div class="rtags"><span class="rtag rt-t">CycloneDX SBOM</span><span class="rtag rt-t">SPDX</span><span class="rtag rt-t">EU AI Act Art. 13</span><span class="rtag rt-t">HiddenLayer</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">EU AI Act Article 13 requires traceability for high-risk AI systems. AI SBOM in CycloneDX or SPDX format plus signed model artifacts is the technical implementation of that legal requirement — and most enterprises haven't started.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 10 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 11 — CODING AGENT SECURITY ─────────── -->
+<section id="ch11" class="chapter t-red">
+  <div class="ch-hdr">
+    <div class="ch-n">11</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 11 · Security · Coding Agents</div>
+      <h2 class="ch-title">Coding Agent Security</h2>
+      <p class="ch-subtitle">No autonomous agent commits to production without a human review gate — this is an architecture requirement, not a preference.</p>
+      <div class="ch-tags"><span class="ch-tag">Sandbox Isolation</span><span class="ch-tag">SAST</span><span class="ch-tag">Secrets Scanning</span><span class="ch-tag">Human Review Gate</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">Secure Coding Pipeline</div>
+      <div class="phases" style="gap:4px">
+        <div class="phase-row" style="background:var(--blue);font-size:10px"><span>Code Request</span><span class="ph-sub">User intent · Scope defined</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--teal);font-size:10px"><span>Coding Agent</span><span class="ph-sub">Ephemeral sandbox · No outbound network</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--amber);font-size:10px"><span>SAST + Secrets Scan</span><span class="ph-sub">Semgrep · TruffleHog · Gitleaks</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--purple);font-size:10px"><span>Human Review Gate</span><span class="ph-sub">Mandatory · Logged · Cannot be bypassed</span></div>
+        <div class="phase-arrow">↓</div>
+        <div class="phase-row" style="background:var(--green);font-size:10px"><span>Production</span><span class="ph-sub">Signed commit · Provenance tracked</span></div>
+      </div>
+      <div style="background:var(--red-lt);border:1px solid var(--red);border-radius:5px;padding:7px 10px;margin-top:8px;font-size:8.5px;font-weight:700;color:var(--red-dk)">
+        ⚠ No agent pushes directly to any branch. Human review gate is enforced at the CI/CD layer — not just in documentation.
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Design</div><ul><li>Sandbox isolation is non-negotiable — all code execution in ephemeral isolated environments</li><li>Human review gate is an architecture checkpoint enforced at CI/CD — not optional</li><li>No outbound network from sandboxed execution — prevent SSRF and data exfiltration</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Ephemeral Docker containers per code generation task — no persistent exec environments</li><li>Semgrep with AI-specific security rules as a mandatory CI gate — not optional scan</li><li>TruffleHog scans every generated file before it reaches human review queue</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>No outbound network from sandbox containers — network policy enforced at infra level</li><li>Resource quotas on sandbox containers: CPU, memory, and execution time limits</li><li>Ephemeral sandbox destroyed after each task — no persistent state between executions</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>All AI-generated code tracked with agent identity in commit metadata — not just "AI"</li><li>Human review required for every AI-generated change — automated LGTM prohibited</li><li>Infrastructure changes: two human reviewers required regardless of agent confidence</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Secrets detection: block commits with detected secrets — alert and block, not just alert</li><li>Code signing: sign AI-generated commits for provenance tracking and audit trail</li><li>Dependency confusion: validate all generated imports against approved package registries</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>Claude Code (anthropics/claude-code) · Codex CLI (openai/codex) · OpenHands</li><li>Semgrep — SAST · TruffleHog / Gitleaks — secrets · GitHub Advanced Security</li><li>Snyk Code — dependency and code vulnerability scanning in CI pipeline</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Never let an AI agent push code directly to any branch — no exceptions for speed</li><li>Review all AI-generated code before use — treat it like code from an unknown contributor</li><li>Run TruffleHog on any AI-generated files before committing — always</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Implement sandboxed code execution in ephemeral containers</li><li>Add Semgrep to CI pipeline — required gate before PR can be reviewed</li><li>Human review on all AI code changes — no automated merge regardless of score</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Full coding agent security pipeline — isolated exec, SAST, secrets scanning as gates</li><li>No outbound network from sandboxes — network policy enforced at infra level</li><li>Code signing for all AI-generated commits — provenance tracked in CMDB</li><li>Two-human review for all infrastructure changes regardless of agent confidence score</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-04 Tool Use Guardrails</span><span class="rtag rt-o">LLM06 Sensitive Info Disclosure</span><span class="rtag rt-o">LLM09 Overreliance</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">returntocorp/semgrep</span><span class="rtag rt-g">trufflesecurity/trufflehog</span><span class="rtag rt-g">gitleaks/gitleaks</span><span class="rtag rt-g">anthropics/claude-code</span><span class="rtag rt-g">All-Hands-AI/OpenHands</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">Semgrep</span><span class="rtag rt-t">TruffleHog</span><span class="rtag rt-t">GitHub Advanced Security</span><span class="rtag rt-t">Snyk Code</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">AI-generated code produces statistically more security-relevant patterns than human-written code (GitHub Research, 2025). Every AI-generated PR requires Semgrep + secrets scanning before human review — not after. Detection before the human gate, not after merge.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 11 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 12 — TOOLS & FRAMEWORKS ─────────── -->
+<section id="ch12" class="chapter t-blue">
+  <div class="ch-hdr">
+    <div class="ch-n">12</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 12 · Architecture · Tool Stack</div>
+      <h2 class="ch-title">Tools &amp; Frameworks (With Public Repos)</h2>
+      <p class="ch-subtitle">One framework per workflow · One protocol per trust boundary · One identity plane per environment — standardize before you scale.</p>
+      <div class="ch-tags"><span class="ch-tag">Open Source</span><span class="ch-tag">GitHub Verified</span><span class="ch-tag">Production Ready</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag" style="grid-column:1/-1;border-right:none;">
+      <div class="col-hd">Verified Open Source Stack</div>
+      <div class="tool-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="tool-card"><div class="tc-cat" style="background:var(--blue-lt);color:var(--blue-dk)">Agent Orchestration</div><div class="tc-name">LangGraph</div><a href="https://github.com/langchain-ai/langgraph" class="tc-repo" target="_blank">github.com/langchain-ai/langgraph</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Stateful multi-agent orchestration · Conditional routing · State management</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--teal-lt);color:var(--teal)">LLM App Platform</div><div class="tc-name">Dify</div><a href="https://github.com/langgenius/dify" class="tc-repo" target="_blank">github.com/langgenius/dify</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Visual LLM workflow builder · RAG pipeline · Multi-model support</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--green-lt);color:var(--green-dk)">Agent Dev Kit</div><div class="tc-name">Google ADK</div><a href="https://github.com/google/adk-python" class="tc-repo" target="_blank">github.com/google/adk-python</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Multi-agent development framework · A2A native · Production scale</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--purple-lt);color:var(--purple-dk)">Multi-Agent Framework</div><div class="tc-name">OpenAI Agents SDK</div><a href="https://github.com/openai/openai-agents-python" class="tc-repo" target="_blank">github.com/openai/openai-agents-python</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Handoffs · Tool orchestration · Tracing built-in</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--amber-lt);color:var(--amber-dk)">MCP Python SDK</div><div class="tc-name">MCP SDK (Python)</div><a href="https://github.com/modelcontextprotocol/python-sdk" class="tc-repo" target="_blank">github.com/modelcontextprotocol/python-sdk</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Official MCP implementation · OAuth 2.1 support · Tool schema validation</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--orange-lt);color:var(--orange)">Official MCP Servers</div><div class="tc-name">MCP Servers</div><a href="https://github.com/modelcontextprotocol/servers" class="tc-repo" target="_blank">github.com/modelcontextprotocol/servers</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Reference MCP server implementations · Security hardened · Maintained by Anthropic</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--red-lt);color:var(--red-dk)">AI Software Engineer</div><div class="tc-name">Claude Code</div><a href="https://github.com/anthropics/claude-code" class="tc-repo" target="_blank">github.com/anthropics/claude-code</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Agentic terminal coding tool · Sandboxed execution · Human review gate</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--g100);color:var(--g700)">AI Software Engineer</div><div class="tc-name">OpenHands</div><a href="https://github.com/All-Hands-AI/OpenHands" class="tc-repo" target="_blank">github.com/All-Hands-AI/OpenHands</a><div style="font-size:8px;color:var(--g500);margin-top:3px">Open source coding agent · Docker sandbox · Enterprise deployment ready</div></div>
+        <div class="tool-card"><div class="tc-cat" style="background:var(--blue-xlt);color:var(--blue-dk)">Observability &amp; Eval</div><div class="tc-name">LangSmith</div><a href="https://github.com/langchain-ai/langsmith-sdk" class="tc-repo" target="_blank">github.com/langchain-ai/langsmith-sdk</a><div style="font-size:8px;color:var(--g500);margin-top:3px">LLM tracing · Agent evaluation · Cost tracking · Human review UI</div></div>
+      </div>
+      <div style="background:var(--g50);border:1px solid var(--g200);border-radius:5px;padding:8px 12px;margin-top:10px;font-size:8.5px;color:var(--g500);font-style:italic;text-align:center">
+        All links are public GitHub repositories. Framework choice locks your security extension points — evaluate: scoped tool permissions? OTel spans? HITL callbacks? Kill-switch hooks? Before you build, not after.
+      </div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-09 Supply Chain Security</span><span class="rtag rt-o">AAI-04 Tool Use Guardrails</span></div></div>
+    <div class="rg"><div class="rg-l">License Notes</div><div class="rtags"><span class="rtag rt-t">GA = Generally Available</span><span class="rtag rt-t">Beta = Public Preview</span><span class="rtag rt-t">All repos are public GitHub</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">Framework choice locks your security extension points. Evaluate before you build: Does it support scoped tool permissions? OTel spans? HITL callbacks? Kill-switch hooks? These cannot be retrofitted easily after you've built your agent platform on top of them.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 12 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 13 — SECURITY OPERATIONS ─────────── -->
+<section id="ch13" class="chapter t-red">
+  <div class="ch-hdr">
+    <div class="ch-n">13</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 13 · Security Operations · AI SOC</div>
+      <h2 class="ch-title">Security Operations Model</h2>
+      <p class="ch-subtitle">AI incidents require AI-specific playbooks — human SOC procedures operate at the wrong speed and wrong blast radius.</p>
+      <div class="ch-tags"><span class="ch-tag">MTTD &lt; 60s</span><span class="ch-tag">AI SOC</span><span class="ch-tag">Automated Playbooks</span><span class="ch-tag">Kill Switch Protocol</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">DARL Operational Loop</div>
+      <div class="soc-grid">
+        <div class="soc-card" style="background:var(--blue-lt);border-color:var(--blue)">
+          <div class="soc-n" style="color:var(--blue-dk)">🔍 Detect</div>
+          <ul class="soc-items"><li>AI activity behavioral monitoring</li><li>Anomaly detection (>2σ baseline)</li><li>Cost spike alerting</li><li>Policy violation triggers</li></ul>
+        </div>
+        <div class="soc-card" style="background:var(--amber-lt);border-color:var(--amber)">
+          <div class="soc-n" style="color:var(--amber-dk)">🔎 Analyze</div>
+          <ul class="soc-items"><li>Root cause via OTel traces</li><li>Agent chain reconstruction</li><li>Risk scoring and triage</li><li>Prompt injection forensics</li></ul>
+        </div>
+        <div class="soc-card" style="background:var(--red-lt);border-color:var(--red)">
+          <div class="soc-n" style="color:var(--red-dk)">⚡ Respond</div>
+          <ul class="soc-items"><li>Kill switch activation</li><li>Agent identity revocation</li><li>Scope restriction in OPA</li><li>Stakeholder notification</li></ul>
+        </div>
+        <div class="soc-card" style="background:var(--green-lt);border-color:var(--green)">
+          <div class="soc-n" style="color:var(--green-dk)">📈 Learn</div>
+          <ul class="soc-items"><li>Post-incident review (24hr)</li><li>Policy update and test</li><li>Playbook improvement</li><li>Baseline recalibration</li></ul>
+        </div>
+      </div>
+      <div class="key-stat" style="margin-top:10px">
+        <div class="ks-l">SLA Targets (Architecture Requirements)</div>
+        <div class="ks-v"><em>MTTD</em> &lt; 60 sec · <em>MTTC</em> &lt; 5 min · <em>MTTN</em> &lt; 15 min — automated playbooks required, not human escalation</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Design</div><ul><li>DARL loop purpose-built for AI/agent incidents — not adapted from traditional SecOps</li><li>Behavioral baseline first — you cannot detect anomalies without an established baseline</li><li>AI incidents differ from traditional: speed, scale, and blast radius are all different</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>SIEM integration: AI events as a distinct source with dedicated schema and rules</li><li>AI-specific detection rules: cost spikes, anomalous tool call patterns, new agent identities</li><li>Automated response playbooks for common AI incident types — not manual runbooks</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Baseline AI activity for 2–4 weeks before enabling anomaly alerting</li><li>Phased alert rollout: informational → warning → automated response</li><li>Escalation paths defined, documented, and tested before going live</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>RACI for AI security incidents: detect, respond, communicate — named owners</li><li>SLA targets: MTTD &lt; 60s · MTTC &lt; 5min · MTTN &lt; 15min — measured and reported</li><li>Post-incident review mandatory for all Severity 1–2 AI events within 24 hours</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Agent kill switch protocol: Vault lease revocation on Severity 1 triggers — automated</li><li>Credential revocation workflow: revoke all tokens for compromised agent identity</li><li>Prompt injection forensics: preserve full OTel agent chain trace for investigation</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Tools</div><ul><li>SIEM: Splunk / Elastic with AI event source · Falco — runtime behavioral detection</li><li>Palo Alto Prisma AIRS / Lakera — AI-specific threat detection and response</li><li>LangSmith — agent chain traces for incident reconstruction and forensics</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>Set up billing alerts as your first "AI security ops" signal — free and immediate</li><li>Document your incident escalation path for AI provider events</li><li>Know how to disable your AI integration in under 5 minutes — test it now</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Integrate AI events into your SIEM as a distinct event source with schema</li><li>Define three AI incident playbooks: cost spike, data exposure, agent misbehavior</li><li>Assign an AI security owner — test the kill switch quarterly with documented results</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>Dedicated AI SOC capability with trained analysts who understand agent behavior</li><li>Real-time behavioral monitoring with &lt; 60 second MTTD target — automated, not manual</li><li>Board-level escalation protocol for Severity 1 AI events — defined and tested</li><li>Monthly adversarial simulation for AI threat scenarios — not annual tabletops only</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">OWASP 2026</div><div class="rtags"><span class="rtag rt-o">AAI-06 Audit Logging</span><span class="rtag rt-o">AAI-01 Agent Identity</span><span class="rtag rt-o">LLM08 Excessive Agency</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">falcosecurity/falco</span><span class="rtag rt-g">elastic/elasticsearch</span><span class="rtag rt-g">palantir/alerting-detection-strategy-framework</span></div></div>
+    <div class="rg"><div class="rg-l">Tools</div><div class="rtags"><span class="rtag rt-t">Splunk / Elastic SIEM</span><span class="rtag rt-t">Falco</span><span class="rtag rt-t">Palo Alto Prisma AIRS</span><span class="rtag rt-t">Lakera</span><span class="rtag rt-t">PagerDuty</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">MTTD target for AI agent anomalies: &lt; 60 seconds. MTTC target: &lt; 5 minutes. These SLAs require automated playbooks and pre-built tooling — human escalation chains cannot operate at agent incident speed or scale.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 13 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+<!-- ─────────── CH 14 — AI OS SUMMARY ─────────── -->
+<section id="ch14" class="chapter t-blue">
+  <div class="ch-hdr">
+    <div class="ch-n">14</div>
+    <div class="ch-h">
+      <div class="ch-eye">Chapter 14 · Summary · The Imperative</div>
+      <h2 class="ch-title">Enterprise AI Operating System™</h2>
+      <p class="ch-subtitle">The organization that governs AI well will out-compete the one that simply adopts it — management is the competitive moat.</p>
+      <div class="ch-tags"><span class="ch-tag">AI Management &gt; AI Capability</span><span class="ch-tag">Competitive Moat</span><span class="ch-tag">OWASP 2026</span><span class="ch-tag">Open Architecture</span></div>
+    </div>
+  </div>
+  <div class="ch-body">
+    <div class="ch-col ch-col-diag">
+      <div class="col-hd">The Complete AI OS Stack</div>
+      <div class="layer-stack">
+        <div class="stack-layer" style="background:#1239B0"><span class="sl-name">Agents · Identity · Trust</span><span class="sl-sub">Intelligent, verified, goal-driven</span></div>
+        <div class="stack-layer" style="background:#7C3AED"><span class="sl-name">Governance · Audit · HITL</span><span class="sl-sub">Policies · Approval · Compliance</span></div>
+        <div class="stack-layer" style="background:#0891B2"><span class="sl-name">Observability · Runtime Controls</span><span class="sl-sub">Detect · Respond · Learn</span></div>
+        <div class="stack-layer" style="background:#D97706"><span class="sl-name">AI FinOps · Cost Intelligence</span><span class="sl-sub">Token mgmt · Model routing · ROI</span></div>
+        <div class="stack-layer" style="background:#059669"><span class="sl-name">Supply Chain · SBOM · Provenance</span><span class="sl-sub">Trusted models · Signed artifacts</span></div>
+        <div class="stack-layer" style="background:#DC2626"><span class="sl-name">Security · Protocol · Sandbox</span><span class="sl-sub">MCP+A2A · OAuth 2.1 · mTLS</span></div>
+      </div>
+      <div style="background:var(--navy);padding:14px 16px;border-radius:7px;margin-top:10px;border-left:3px solid var(--blue)">
+        <div style="font-size:24px;font-weight:900;color:#fff;line-height:1.2;letter-spacing:-.02em">Every increase in agent autonomy requires an increase in governance, identity, monitoring, and supply chain controls.</div>
+        <div style="font-size:10px;color:var(--g400);margin-top:8px">This is not a tradeoff — it is the architecture law of enterprise AI.</div>
+      </div>
+    </div>
+    <div class="ch-col ch-col-guide">
+      <div class="col-hd">Guidance by Practice Area</div>
+      <div class="guide-grid">
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--blue)"></div>Design</div><ul><li>The Enterprise AI OS is not a product you buy — it is an architecture you build layer by layer</li><li>Each of the 7 layers requires explicit ownership, investment, and governance accountability</li><li>AI Management &gt; AI Capability is not a philosophy — it is a competitive strategy</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--teal)"></div>Development</div><ul><li>Build the management layer incrementally: identity → governance → observability → supply chain → SOC</li><li>Every AI capability you ship must have a corresponding governance control in place first</li><li>Treat the AI OS as a platform product with internal customers — agents are tenants</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--green)"></div>Deployment</div><ul><li>Deploy the control plane before deploying agents at scale — governance leads, not follows</li><li>Measure and publish AI OS maturity — visibility creates accountability across the organization</li><li>Phase gates enforce quality — no skipping layers under speed pressure</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--purple)"></div>Governance</div><ul><li>AI Governance Council becomes the most important technology committee of the next decade</li><li>Organizations that govern AI well will define their industry's AI era</li><li>Board-level AI risk reporting with quantified impact — not vague capability updates</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--red)"></div>Security</div><ul><li>Security is not a layer you add later — it is Layer 6 of the architecture, built in from day one</li><li>The most dangerous AI risk is not the model — it is the absence of a management layer</li><li>Every enterprise needs an AI Security Program, not just AI tools with a security team</li></ul></div>
+        <div class="gc"><div class="gc-hd"><div class="gc-dot" style="background:var(--amber)"></div>Full Stack</div><ul><li>Gateway: Portkey · LiteLLM · Azure APIM · Identity: Vault + SPIFFE</li><li>Governance: OPA + Credo AI + Zenity · Observability: OTel + Grafana + Lakera</li><li>Supply Chain: Syft + Grype + HiddenLayer · SOC: Falco + Elastic + Prisma AIRS</li></ul></div>
+      </div>
+    </div>
+    <div class="ch-col">
+      <div class="col-hd">By Organization Type</div>
+      <div class="seg"><div class="seg-tag st-startup">Startup</div><ul><li>You don't need all 7 layers from day one — start with visibility and logging</li><li>Add governance before you scale — the sequence matters more than the speed</li><li>Building governance infrastructure in 2026 creates a competitive advantage, not a burden</li></ul></div>
+      <div class="seg"><div class="seg-tag st-smb">SMB / Mid-Market</div><ul><li>Layers 4, 5, and 6 are your priorities: Governance, FinOps, and Security</li><li>Deploy them before you have autonomous agents running unattended in production</li><li>AI governance council with business unit buy-in — not just IT and security</li></ul></div>
+      <div class="seg"><div class="seg-tag st-ent">Enterprise</div><ul><li>All 7 layers. Full platform ownership. AI Governance Council with board visibility.</li><li>The organizations building AI OS infrastructure in 2026 will define the AI era for their industry</li><li>This is the most important architectural investment of the next five years</li></ul></div>
+    </div>
+  </div>
+  <div class="ch-refs">
+    <div class="rg"><div class="rg-l">Frameworks</div><div class="rtags"><span class="rtag rt-o">OWASP Agentic AI Security &amp; Governance 2026</span><span class="rtag rt-o">OWASP Top 10 for LLMs</span><span class="rtag rt-o">NIST AI RMF 1.0</span></div></div>
+    <div class="rg"><div class="rg-l">Standards</div><div class="rtags"><span class="rtag rt-t">EU AI Act</span><span class="rtag rt-t">AI TRiSM (Gartner)</span><span class="rtag rt-t">ISO 42001</span></div></div>
+    <div class="rg"><div class="rg-l">GitHub</div><div class="rtags"><span class="rtag rt-g">owasp/www-project-agentic-ai</span><span class="rtag rt-g">owasp/www-project-llm-ai-security-top-10</span></div></div>
+  </div>
+  <div class="ch-insight"><span class="insight-icon">▶</span><span class="insight-text">AI Management &gt; AI Capability. This is not a philosophy — it is a competitive strategy. The organizations building governance infrastructure in 2026 will define the enterprise AI era for the next decade. Not the ones with the best models. The ones with the best management layer.</span></div>
+  <div class="ch-ft"><div class="sk">SK4ALL</div><div class="mid">Chapter 14 of 14 · Enterprise AI Operating System™</div><div class="rt">linkedin.com/in/s-agi · sk4all.substack.com · 2026</div></div>
+</section>
+
+</main>
+
+<!-- ═══════════════ SITE FOOTER ═══════════════ -->
+<footer>
+  <div class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">SK4ALL <span>Enterprise AI OS™</span></div>
+        <p class="footer-desc">A 14-chapter reference architecture handbook for building, governing, and securing enterprise AI at scale. Grounded in the OWASP Agentic AI Security &amp; Governance 2026 framework. All GitHub references are public repositories. CC BY 4.0.</p>
+        <div class="footer-thesis"><div class="footer-thesis-text"><span>AI Management</span> &gt; AI Capability — The management layer is the competitive moat, not the model.</div></div>
+      </div>
+      <div class="footer-links">
+        <a href="https://linkedin.com/in/s-agi" target="_blank" class="footer-link">🔗 linkedin.com/in/s-agi</a>
+        <a href="https://sk4all.substack.com" target="_blank" class="footer-link">📖 sk4all.substack.com</a>
+        <a href="https://owasp.org" target="_blank" class="footer-link">🛡 OWASP Agentic AI 2026</a>
+        <a href="#hero" class="footer-link">↑ Back to top</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 Srikanth K. · SK4ALL · Enterprise AI Operating System™ · Patent Pending · CC BY 4.0</div>
+      <div class="footer-owasp">Grounded in OWASP Agentic AI Security &amp; Governance 2026</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Active chapter nav highlight ──────────────────────────
+const navLinks = document.querySelectorAll('.nav-ch');
+const chapters = document.querySelectorAll('.chapter');
+
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.15, rootMargin: '-52px 0px -40% 0px' });
+
+chapters.forEach(ch => obs.observe(ch));
+
+// ── Keyboard nav ──────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const ids = Array.from(chapters).map(c => c.id);
+  const current = ids.findIndex(id => {
+    const el = document.getElementById(id);
+    const rect = el.getBoundingClientRect();
+    return rect.top >= 0 && rect.top < window.innerHeight / 2;
+  });
+  if (e.key === 'ArrowDown' && current < ids.length - 1) {
+    document.getElementById(ids[current + 1]).scrollIntoView({ behavior: 'smooth' });
+  }
+  if (e.key === 'ArrowUp' && current > 0) {
+    document.getElementById(ids[current - 1]).scrollIntoView({ behavior: 'smooth' });
+  }
+});
+</script>
+</body>
+</html>
